@@ -1,11 +1,7 @@
-import './App.css'
+import "./App.css";
 
 function App() {
-  return (
-    <>
-      Meal Planner
-    </>
-  )
+  return <>Meal Planner</>;
 }
 
-export default App
+export default App;
