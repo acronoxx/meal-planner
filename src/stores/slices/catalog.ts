@@ -54,7 +54,7 @@ export function catalogReducer(
       return {
         ...state,
         status: "error",
-        error: action.payload.message
+        error: action.payload.message,
       };
     }
 

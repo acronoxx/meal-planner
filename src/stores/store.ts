@@ -3,25 +3,42 @@ import { redux } from "zustand/middleware";
 
 import type { Action } from "./actions";
 import {
-  catalogInitial, catalogReducer,
-  type CatalogState, type CatalogAction,
+  catalogInitial,
+  catalogReducer,
+  type CatalogState,
+  type CatalogAction,
 } from "./slices/catalog";
 import {
-  calendarInitial, calendarReducer,
-  type CalendarState, type CalendarAction,
+  calendarInitial,
+  calendarReducer,
+  type CalendarState,
+  type CalendarAction,
 } from "./slices/calendar";
 import {
-  mealsInitial, mealsReducer,
-  type MealsState, type MealsAction,
+  mealsInitial,
+  mealsReducer,
+  type MealsState,
+  type MealsAction,
 } from "./slices/meals";
 import {
-  goalsInitial, goalsReducer,
-  type GoalsState, type GoalsAction,
+  goalsInitial,
+  goalsReducer,
+  type GoalsState,
+  type GoalsAction,
 } from "./slices/goals";
 import {
-  notesInitial, notesReducer,
-  type NotesState, type NotesAction,
+  notesInitial,
+  notesReducer,
+  type NotesState,
+  type NotesAction,
 } from "./slices/notes";
+import { uiInitial, uiReducer, type UiState, type UiAction } from "./slices/ui";
+import {
+  selectionInitial,
+  selectionReducer,
+  type SelectionState,
+  type SelectionAction,
+} from "./slices/selection";
 
 export type AppState = {
   catalog: CatalogState;
@@ -29,6 +46,8 @@ export type AppState = {
   meals: MealsState;
   goals: GoalsState;
   notes: NotesState;
+  ui: UiState;
+  selection: SelectionState;
 };
 
 export const initialState: AppState = {
@@ -37,21 +56,37 @@ export const initialState: AppState = {
   meals: mealsInitial,
   goals: goalsInitial,
   notes: notesInitial,
+  ui: uiInitial,
+  selection: selectionInitial,
 };
 
 export function rootReducer(state: AppState, action: Action): AppState {
   const catalog = catalogReducer(state.catalog, action as CatalogAction);
-  const calendar = calendarReducer(state.calendar, action as CalendarAction | MealsAction);
+  const calendar = calendarReducer(
+    state.calendar,
+    action as CalendarAction | MealsAction,
+  );
   const meals = mealsReducer(state.meals, action as MealsAction);
   const goals = goalsReducer(state.goals, action as GoalsAction);
   const notes = notesReducer(state.notes, action as NotesAction);
+  const ui = uiReducer(state.ui, action as UiAction);
+  const selection = selectionReducer(
+    state.selection,
+    action as SelectionAction | CalendarAction | MealsAction,
+  );
 
   if (
-    catalog === state.catalog && calendar === state.calendar &&
-    meals === state.meals && goals === state.goals && notes === state.notes
-  ) return state;
+    catalog === state.catalog &&
+    calendar === state.calendar &&
+    meals === state.meals &&
+    goals === state.goals &&
+    notes === state.notes &&
+    ui === state.ui &&
+    selection === state.selection
+  )
+    return state;
 
-  return { catalog, calendar, meals, goals, notes };
+  return { catalog, calendar, meals, goals, notes, ui, selection };
 }
 
 export const useAppStore = create(redux(rootReducer, initialState));

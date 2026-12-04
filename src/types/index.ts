@@ -63,3 +63,23 @@ export type Unit = "g" | "mL";
 export type MealItem = { id: string; foodId: string; qty: number };
 
 export type Status = "idle" | "loading" | "ready" | "error";
+
+export type Row = Record<string, string>;
+
+export type TileName =
+  | "catalog"
+  | "dayTotals"
+  | "details"
+  | "help"
+  | "history"
+  | "goals"
+  | "monthTotals"
+  | "weekTotals"
+  | "yearTotals";
+
+  export type Hovered =
+  | { kind: "day"; date: string }
+  | { kind: "food"; id: string }
+  | { kind: "entry"; id: string }
+  | { kind: "meal"; id: string }
+  | null;
