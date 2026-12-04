@@ -1,0 +1,13 @@
+{
+  "name": "meal-planner-v6",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Prototype v6: v5 views rebuilt on the real architecture (Flux store with Zustand). Uses the dependencies of the project root (no install needed).",
+  "scripts": {
+    "dev": "node ../../node_modules/vite/bin/vite.js",
+    "build": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json && node ../../node_modules/vite/bin/vite.js build",
+    "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "preview": "node ../../node_modules/vite/bin/vite.js preview"
+  }
+}

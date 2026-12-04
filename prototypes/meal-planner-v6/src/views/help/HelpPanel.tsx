@@ -1,0 +1,75 @@
+// Side panel: discoverable list of gestures and keyboard shortcuts.
+
+import { Tile } from "../../components/Tile";
+
+const GESTURES: [string, string][] = [
+  ["Glisser un aliment / un repas", "vers un jour et une heure du calendrier"],
+  ["Glisser un aliment sur une entrée", "l'ajoute à cette entrée"],
+  ["Clic sur une entrée", "la sélectionne et ouvre son détail"],
+  ["Maj + clic, Ctrl + clic", "ajouter à la sélection, basculer (sans pop-up)"],
+  [
+    "Maintenir et glisser une entrée",
+    "la déplace (toute la sélection si elle en fait partie)",
+  ],
+  ["Alt + glisser", "duplique au lieu de déplacer"],
+  ["Glisser des entrées vers « Repas »", "crée un repas avec ces aliments"],
+  ["Rond en bas d'une entrée", "glisser pour changer la portion (pas de 5 g)"],
+  [
+    "Glisser dans le vide",
+    "sélection rectangulaire (Maj ajoute, Ctrl inverse, Alt retire)",
+  ],
+  ["Ctrl + molette, + / −", "zoom (plus ou moins de détails)"],
+  ["Clic du milieu, Espace + glisser", "se déplacer"],
+  [
+    "Clic sur un jour ou un total",
+    "bilan du jour (en bas à gauche : la semaine)",
+  ],
+  ["Clic sur un aliment du catalogue", "sa fiche"],
+  ["Clic sur un repas", "le modifier (nom, icône, couleur, aliments)"],
+  ["Clic droit", "menu contextuel"],
+  [
+    "Clic droit → « Ajouter une note »",
+    "note sur un jour (pastille jaune dans l'en-tête)",
+  ],
+];
+
+const SHORTCUTS: [string, string][] = [
+  ["Ctrl Z / Ctrl Maj Z", "annuler / rétablir"],
+  ["Suppr", "supprimer la sélection"],
+  ["Entrée", "détail de la sélection"],
+  ["Ctrl C / X / V", "copier / couper / coller"],
+  ["Ctrl D", "dupliquer au jour suivant"],
+  ["Ctrl G", "repas avec la sélection"],
+  ["Ctrl A", "sélectionner la semaine"],
+  ["N", "note sur le jour (sélection ou dernier jour pointé)"],
+  ["Flèches (Maj : 1 h)", "déplacer la sélection"],
+  ["Échap", "annuler le geste / fermer"],
+  ["0 · / · ?", "recentrer · rechercher · aide"],
+];
+
+export function HelpPanel() {
+  return (
+    <Tile tile="help" title="Aide" subtitle="Gestes et raccourcis">
+      <h3>Gestes</h3>
+      <dl className="help">
+        {GESTURES.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3>Raccourcis</h3>
+      <dl className="help">
+        {SHORTCUTS.map(([k, v]) => (
+          <div key={k}>
+            <dt>
+              <kbd>{k}</kbd>
+            </dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </Tile>
+  );
+}
