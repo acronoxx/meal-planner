@@ -12,7 +12,9 @@
   "dependencies": {
     "papaparse": "^5.7.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zundo": "^2.3.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

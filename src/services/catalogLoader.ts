@@ -3,7 +3,7 @@ Retrieves all the data in data.csv and store each food it contains in the app.
 */
 
 import Papa from "papaparse";
-import type { CatalogAction } from "../stores/actions";
+import type { CatalogAction } from "../stores/slices/catalog";
 import type { Food } from "../types";
 
 const NUTRISCORES = ["a", "b", "c", "d", "e"] as const;

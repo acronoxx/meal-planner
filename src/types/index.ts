@@ -61,3 +61,5 @@ export type DateString = string; // "YYYY-MM-DDTHH:MM:SS"
 export type Unit = "g" | "mL";
 
 export type MealItem = { id: string; foodId: string; qty: number };
+
+export type Status = "idle" | "loading" | "ready" | "error";

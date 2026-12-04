@@ -1,11 +1,12 @@
-import type { Food } from "../types";
+import type { CatalogAction } from "./slices/catalog";
+import type { CalendarAction } from "./slices/calendar";
+import type { MealsAction } from "./slices/meals";
+import type { GoalsAction } from "./slices/goals";
+import type { NotesAction } from "./slices/notes";
 
-// Actions dispatched while loading the catalog.
-export type CatalogAction =
-  | { type: "catalog/loadStarted" }
-  | {
-      type: "catalog/chunkLoaded";
-      payload: { foods: Food[]; rejected: number };
-    }
-  | { type: "catalog/loaded"; payload: { total: number; rejected: number } }
-  | { type: "catalog/loadFailed"; payload: { message: string } };
+export type Action =
+  | CatalogAction
+  | CalendarAction
+  | MealsAction
+  | GoalsAction
+  | NotesAction;
