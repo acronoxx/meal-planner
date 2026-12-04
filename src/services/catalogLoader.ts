@@ -78,7 +78,9 @@ function rowToFood(row: Row): Food | null {
   return {
     id: row["id"].trim(),
     name: row["name"].trim(),
-    image: row["image"]?.trim() ?? "",
+    image: isBlank(row["openmoji_file"])
+      ? ""
+      : `/openmoji/${row["openmoji_file"].trim()}`,
     brand: isBlank(row["brand"]) ? null : row["brand"].trim(),
     group,
     subgroup: isBlank(row["subgroup"]) ? null : row["subgroup"].trim(),

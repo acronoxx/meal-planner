@@ -1,7 +1,7 @@
 {
  "source": "Open Food Facts — https://world.openfoodfacts.org/data",
  "license": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
- "generatedAt": "2026-12-04T12:58:36+00:00",
+ "generatedAt": "2026-12-04T13:09:27+00:00",
  "units": {
   "kcal": "kcal/100g",
   "default": "g/100g"
@@ -14,9 +14,10 @@
    "fat",
    "carbs",
    "sugars",
-   "sodium"
+   "sodium",
+   "fiber",
+   "saturatedFat"
   ],
-  "requireFiber": false,
   "excludedGroups": [
    "Baby foods"
   ],
@@ -26,8 +27,8 @@
  "stats": {
   "lines": 4929745,
   "country": 1300795,
-  "valid": 448139,
-  "rejected_incoherent": 895,
-  "kept": 367049
+  "valid": 242220,
+  "rejected_incoherent": 633,
+  "kept": 218828
  }
 }

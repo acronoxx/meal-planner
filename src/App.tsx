@@ -5,7 +5,6 @@ import { useAppStore } from "./stores/store";
 
 function App() {
   const dispatch = useAppStore((s) => s.dispatch);
-  const status = useAppStore((s) => s.catalog.status);
 
   useEffect(() => {
     if (useAppStore.getState().catalog.status !== "idle") return;

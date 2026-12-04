@@ -44,7 +44,8 @@ from pathlib import Path
 
 # --- CSV fields used ---------------------------------------------------------
 
-# Required nutrients: key in the output -> CSV column (values per 100 g)
+# Required nutrients: key in the output -> CSV column (values per 100 g).
+# All of them are required: a food with a missing value would make the totals wrong.
 REQUIRED_NUTRIENTS = {
     "kcal": "energy-kcal_100g",
     "protein": "proteins_100g",
@@ -52,9 +53,6 @@ REQUIRED_NUTRIENTS = {
     "carbs": "carbohydrates_100g",
     "sugars": "sugars_100g",
     "sodium": "sodium_100g",  # in g per 100 g in the OFF export
-}
-# Optional nutrients: kept when present, otherwise null
-OPTIONAL_NUTRIENTS = {
     "fiber": "fiber_100g",
     "saturatedFat": "saturated-fat_100g",
 }
@@ -280,7 +278,6 @@ def parse_args():
                     help="Total number of products (default: 0 = no limit)")
     p.add_argument("--exclude", action="append", default=["Baby foods"],
                     help="Level-1 PNNS group to exclude (repeatable, default: 'Baby foods')")
-    p.add_argument("--require-fiber", action="store_true", help="Also require fiber")
     return p.parse_args()
 
 
@@ -310,9 +307,9 @@ def is_consistent(n):
         return False
     if n["sodium"] > 40:  # 40 g of sodium / 100 g ~ pure salt
         return False
-    if n.get("fiber") is not None and n["fiber"] > 100:
+    if n["fiber"] > 100:
         return False
-    if n.get("saturatedFat") is not None and n["saturatedFat"] > n["fat"] + 0.5:
+    if n["saturatedFat"] > n["fat"] + 0.5:
         return False
     return True
 
@@ -343,7 +340,7 @@ def main():
         header = f.readline().rstrip("\r\n").split("\t")
         idx = {name: i for i, name in enumerate(header)}
         needed = [COL_CODE, COL_NAME, COL_BRANDS, COL_COUNTRIES, COL_PNNS1, COL_PNNS2,
-                  COL_NUTRISCORE, COL_SCANS, *REQUIRED_NUTRIENTS.values(), *OPTIONAL_NUTRIENTS.values()]
+                  COL_NUTRISCORE, COL_SCANS, *REQUIRED_NUTRIENTS.values()]
         if missing:= [c for c in needed if c not in idx]:
             sys.exit(f"Columns missing from the export: {missing}")
 
@@ -373,10 +370,6 @@ def main():
             nutrients = {k: to_float(get(c)) for k, c in REQUIRED_NUTRIENTS.items()}
             if any(v is None for v in nutrients.values()):
                 continue
-            for k, c in OPTIONAL_NUTRIENTS.items():
-                nutrients[k] = to_float(get(c))
-            if args.require_fiber and nutrients["fiber"] is None:
-                continue
             if not is_consistent(nutrients):
                 stats["rejected_incoherent"] += 1
                 continue
@@ -390,7 +383,7 @@ def main():
                 "group": pnns1,
                 "subgroup": pnns2,
                 "nutriscore": nutriscore if nutriscore in VALID_NUTRISCORES else None,
-                "per100g": {k: (round(v, 3) if v is not None else None) for k, v in nutrients.items()},
+                "per100g": {k: round(v, 3) for k, v in nutrients.items()},
                 "openmoji_file": pick_icon(name, pnns2),
             }
             scans = to_float(get(COL_SCANS)) or 0.0
@@ -435,7 +428,6 @@ def main():
             "filters": {
                 "country": args.country or None,
                 "requiredNutrients": list(REQUIRED_NUTRIENTS),
-                "requireFiber": args.require_fiber,
                 "excludedGroups": sorted(excluded),
                 "limit": None if unlimited else args.limit,
                 "sampling": "none (all valid products)" if unlimited
@@ -450,7 +442,7 @@ def main():
             json.dump(out, f, ensure_ascii=False, indent=1)
     else:
         # CSV: one row per product, nutrients flattened into columns (values per 100 g).
-        nutrient_keys = [*REQUIRED_NUTRIENTS, *OPTIONAL_NUTRIENTS]
+        nutrient_keys = list(REQUIRED_NUTRIENTS)
         fields = ["id", "name", "brand", "group", "subgroup", "nutriscore",
                   *[f"{k}_100g" for k in nutrient_keys]]
         fields.insert(len(fields) - 1, "openmoji_file")  # second-to-last column
