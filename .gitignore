@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 
 *.gz
+
+en.openfoodfacts.org.products.csv
+# Raw Open Food Facts export (14 GB, input of utils/simplify_data.py)
+/data/
+__pycache__/
+_to_delete

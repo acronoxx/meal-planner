@@ -1,7 +1,7 @@
 {
  "source": "Open Food Facts — https://world.openfoodfacts.org/data",
  "license": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
- "generatedAt": "2026-11-27T10:14:54+00:00",
+ "generatedAt": "2026-12-04T12:58:36+00:00",
  "units": {
   "kcal": "kcal/100g",
   "default": "g/100g"
@@ -21,13 +21,13 @@
    "Baby foods"
   ],
   "limit": null,
-  "sampling": "aucun (tous les produits valides)"
+  "sampling": "none (all valid products)"
  },
  "stats": {
   "lines": 4929745,
   "country": 1300795,
   "valid": 448139,
   "rejected_incoherent": 895,
-  "kept": 367051
+  "kept": 367049
  }
 }

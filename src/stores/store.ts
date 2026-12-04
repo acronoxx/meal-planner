@@ -1,5 +1,7 @@
 import { create } from "zustand";
-import { redux } from "zustand/middleware";
+import { persist, redux } from "zustand/middleware";
+import { temporal } from "zundo";
+import { shallow } from "zustand/shallow";
 
 import type { Action } from "./actions";
 import {
@@ -89,4 +91,27 @@ export function rootReducer(state: AppState, action: Action): AppState {
   return { catalog, calendar, meals, goals, notes, ui, selection };
 }
 
-export const useAppStore = create(redux(rootReducer, initialState));
+// Domain data: the part saved in localStorage and tracked by undo/redo.
+// catalog (reloaded from the CSV), ui and selection are left out.
+const domain = (state: AppState) => ({
+  calendar: state.calendar,
+  meals: state.meals,
+  goals: state.goals,
+  notes: state.notes,
+});
+
+export const useAppStore = create(
+  persist(
+    temporal(redux(rootReducer, initialState), {
+      partialize: domain,
+      // Only record a step when the domain data changed (not on ui/selection).
+      equality: shallow,
+      limit: 100,
+    }),
+    {
+      name: "meal-planner",
+      version: 1,
+      partialize: domain,
+    },
+  ),
+);
