@@ -1,0 +1,34 @@
+{
+ "source": "Open Food Facts — https://world.openfoodfacts.org/data",
+ "license": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
+ "generatedAt": "2026-12-04T13:09:27+00:00",
+ "units": {
+  "kcal": "kcal/100g",
+  "default": "g/100g"
+ },
+ "filters": {
+  "country": "en:france",
+  "requiredNutrients": [
+   "kcal",
+   "protein",
+   "fat",
+   "carbs",
+   "sugars",
+   "sodium",
+   "fiber",
+   "saturatedFat"
+  ],
+  "excludedGroups": [
+   "Baby foods"
+  ],
+  "limit": null,
+  "sampling": "none (all valid products)"
+ },
+ "stats": {
+  "lines": 4929745,
+  "country": 1300795,
+  "valid": 242220,
+  "rejected_incoherent": 633,
+  "kept": 218828
+ }
+}

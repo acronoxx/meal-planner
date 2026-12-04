@@ -74,6 +74,8 @@ type MealEntry = {
   minutes: number
   amount: number
   quantity: number
+  mealId?: string
+  mealName?: string
 }
 
 type Goals = {
@@ -356,8 +358,15 @@ export default function MealPlanner({
   const [foodPanelOpen, setFoodPanelOpen] = useState(true)
   const [hydrated, setHydrated] = useState(false)
   const [detailFood, setDetailFood] = useState<PlannerFood | null>(null)
-  const [summary, setSummary] = useState<{ type: 'day' | 'week'; day?: number } | null>(null)
+  const [summary, setSummary] = useState<{ type: 'day' | 'week' | 'month'; day?: number } | null>(null)
   const [goalsOpen, setGoalsOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const [calendarZoom, setCalendarZoom] = useState(1)
+  const [mealComposerOpen, setMealComposerOpen] = useState(false)
+  const [mealFoodIds, setMealFoodIds] = useState<string[]>([])
+  const [mealName, setMealName] = useState('Nouveau repas')
+  const [mealDay, setMealDay] = useState(() => (new Date().getDay() + 6) % 7)
+  const [mealTime, setMealTime] = useState('12:00')
   const [portion, setPortion] = useState<{
     food: PlannerFood
     day: number
@@ -369,6 +378,7 @@ export default function MealPlanner({
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const [dragOverDay, setDragOverDay] = useState<number | null>(null)
   const calendarScrollRef = useRef<HTMLDivElement>(null)
+  const HOUR_HEIGHT = 66 * calendarZoom
 
   useEffect(() => {
     const storedEntries = window.localStorage.getItem('alexis-meal-entries')
@@ -473,6 +483,26 @@ export default function MealPlanner({
     [dailyTotals],
   )
 
+  const monthlyWeekTotals = useMemo(() => {
+    const totals = Array.from({ length: 5 }, () => EMPTY_NUTRIENTS)
+    entries.forEach((entry) => {
+      if (!entry.week) return
+      const monday = new Date(`${entry.week}T12:00:00`)
+      if (Number.isNaN(monday.getTime())) return
+      const entryDate = addDays(monday, entry.day)
+      if (entryDate.getFullYear() !== currentWeekStart.getFullYear() || entryDate.getMonth() !== currentWeekStart.getMonth()) return
+      const food = foodById.get(entry.foodId)
+      if (!food) return
+      const weekIndex = Math.min(4, Math.floor((entryDate.getDate() - 1) / 7))
+      totals[weekIndex] = addNutrients(totals[weekIndex], scaleFood(food, entry.amount, entry.quantity))
+    })
+    return totals
+  }, [entries, foodById, currentWeekStart])
+  const monthTotal = useMemo(
+    () => monthlyWeekTotals.reduce((total, week) => addNutrients(total, week), EMPTY_NUTRIENTS),
+    [monthlyWeekTotals],
+  )
+
   function startFoodDrag(event: DragEvent, food: PlannerFood, entryId?: string) {
     event.dataTransfer.effectAllowed = entryId ? 'move' : 'copy'
     event.dataTransfer.setData('application/x-food-id', food.id)
@@ -550,6 +580,49 @@ export default function MealPlanner({
     setPortion(null)
   }
 
+  function createMeal() {
+    if (!mealFoodIds.length) return
+    const [hours, minutes] = mealTime.split(':').map(Number)
+    const mealId = crypto.randomUUID()
+    const newEntries: MealEntry[] = mealFoodIds.flatMap((foodId) => {
+      const food = foodById.get(foodId)
+      if (!food) return []
+      return [{
+        id: crypto.randomUUID(),
+        foodId,
+        week: currentWeekKey,
+        day: mealDay,
+        minutes: hours * 60 + minutes,
+        amount: food.servingSize,
+        quantity: 1,
+        mealId,
+        mealName: mealName.trim() || 'Repas',
+      }]
+    })
+    setEntries((current) => [...current, ...newEntries])
+    setMealComposerOpen(false)
+    setMealFoodIds([])
+    setMealName('Nouveau repas')
+  }
+
+  function goToToday() {
+    const today = new Date()
+    const monday = new Date(today)
+    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7))
+    monday.setHours(12, 0, 0, 0)
+    setCurrentWeekStart(monday)
+  }
+
+  function shiftMonth(months: number) {
+    setCurrentWeekStart((current) => {
+      const next = new Date(current)
+      next.setMonth(next.getMonth() + months)
+      next.setDate(next.getDate() - ((next.getDay() + 6) % 7))
+      next.setHours(12, 0, 0, 0)
+      return next
+    })
+  }
+
   const formatTime = (minutes: number) =>
     `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
   const estimatedGoals = estimateDailyGoals(goals)
@@ -573,6 +646,9 @@ export default function MealPlanner({
         </div>
 
         <div className="hidden items-center gap-1 text-sm font-semibold text-[#59645c] md:flex">
+          <button onClick={() => shiftMonth(-1)} aria-label="Mois précédent" title="Mois précédent" className="grid h-9 w-9 place-items-center rounded-xl transition hover:bg-[#e9ede7] hover:text-[#315c46]"><ChevronLeft size={15} /></button>
+          <button onClick={goToToday} className="rounded-lg border border-[#dfe3dc] bg-white px-2.5 py-2 text-xs font-semibold hover:bg-[#f0f5ef]">Aujourd’hui</button>
+          <button onClick={() => setSummary({ type: 'month' })} className="rounded-lg border border-[#dfe3dc] bg-white px-2.5 py-2 text-xs font-semibold hover:bg-[#f0f5ef]">Bilan du mois</button>
           <button
             onClick={() => setCurrentWeekStart((current) => addDays(current, -7))}
             aria-label="Semaine précédente"
@@ -591,9 +667,16 @@ export default function MealPlanner({
           >
             <ChevronRight size={18} />
           </button>
+          <button onClick={() => shiftMonth(1)} aria-label="Mois suivant" title="Mois suivant" className="grid h-9 w-9 place-items-center rounded-xl transition hover:bg-[#e9ede7] hover:text-[#315c46]"><ChevronRight size={15} /></button>
         </div>
 
         <div className="flex items-center gap-3">
+          <button
+            onClick={() => setMealComposerOpen(true)}
+            className="hidden items-center gap-2 rounded-xl border border-[#dfe3dc] bg-white px-3 py-2.5 text-sm font-semibold text-[#315c46] shadow-sm transition hover:bg-[#f0f5ef] sm:flex"
+          >
+            <Plus size={16} /><span>Créer un repas</span>
+          </button>
           <button
             onClick={() => setGoalsOpen(true)}
             className="flex items-center gap-2 rounded-xl bg-[#315c46] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#274c39]"
@@ -602,8 +685,10 @@ export default function MealPlanner({
             <span className="hidden sm:inline">Objectifs</span>
           </button>
           <button
+            onClick={() => setHelpOpen(true)}
             aria-label="Aide"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-[#dfe3dc] bg-white text-[#687269]"
+            title="Ouvrir l’aide"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-[#dfe3dc] bg-white text-[#687269] transition hover:bg-[#f0f5ef] hover:text-[#315c46]"
           >
             <CircleHelp size={18} />
           </button>
@@ -808,7 +893,24 @@ export default function MealPlanner({
               })}
             </div>
 
-            <div ref={calendarScrollRef} className="calendar-scroll min-h-0 overflow-y-auto">
+            <div
+              ref={calendarScrollRef}
+              className="calendar-scroll min-h-0 overflow-y-auto"
+              onWheel={(event) => {
+                if (event.ctrlKey || event.metaKey) {
+                  event.preventDefault()
+                  setCalendarZoom((zoom) => Math.max(0.65, Math.min(1.8, zoom + (event.deltaY < 0 ? 0.1 : -0.1))))
+                }
+              }}
+              onDoubleClick={(event) => {
+                const target = event.target as HTMLElement
+                if (target.closest('.calendar-day') && !target.closest('[role="button"]')) {
+                  event.stopPropagation()
+                  setCalendarZoom((zoom) => zoom > 1 ? 1 : 1.35)
+                }
+              }}
+              title="Ctrl + molette pour zoomer · Double-clic sur une case pour zoomer"
+            >
               <div
                 className="grid grid-cols-[62px_repeat(7,minmax(110px,1fr))]"
                 style={{ height: HOURS.length * HOUR_HEIGHT }}
@@ -818,7 +920,7 @@ export default function MealPlanner({
                     <span
                       key={hour}
                       className="absolute right-3 -translate-y-1/2 text-[10px] font-medium text-[#929a93]"
-                      style={{ top: hour * HOUR_HEIGHT }}
+                      style={{ top: hour * HOUR_HEIGHT + 13 }}
                     >
                       {String(hour).padStart(2, '0')}:00
                     </span>
@@ -862,6 +964,9 @@ export default function MealPlanner({
                         const food = foodById.get(entry.foodId)
                         if (!food) return null
                         const meta = categoryMeta[food.category]
+                        const sameSlotIndex = visibleEntries
+                          .filter((candidate) => candidate.day === day && candidate.minutes === entry.minutes)
+                          .findIndex((candidate) => candidate.id === entry.id)
                         return (
                           <div
                             key={entry.id}
@@ -872,24 +977,16 @@ export default function MealPlanner({
                             onDragEnd={() => setDragOverDay(null)}
                             onClick={() => setDetailFood(food)}
                             onKeyDown={(event) => onFoodKeyDown(event, food)}
-                            title={`${food.name} — ${entry.amount * entry.quantity} ${food.servingUnit}`}
-                            className="group absolute left-1.5 right-1.5 z-10 flex h-[54px] cursor-grab select-none items-center gap-2 overflow-hidden rounded-xl border p-1.5 text-left shadow-sm transition hover:z-20 hover:-translate-y-0.5 hover:shadow-md active:cursor-grabbing"
+                            title={`${entry.mealName ? `${entry.mealName} · ` : ''}${food.name} — ${entry.amount * entry.quantity} ${food.servingUnit}`}
+                            className="group absolute left-1 right-1 z-10 flex h-[38px] cursor-grab select-none items-center justify-center overflow-hidden rounded-lg border p-1 text-left shadow-sm transition hover:z-20 hover:-translate-y-0.5 hover:shadow-md active:cursor-grabbing"
                             style={{
-                              top: (entry.minutes / 60) * HOUR_HEIGHT + 5,
+                              top: (entry.minutes / 60) * HOUR_HEIGHT + 3 + sameSlotIndex * 40,
                               borderColor: `${meta.color}42`,
                               backgroundColor: meta.pale,
                             }}
                           >
                             <FoodMark food={food} size="sm" />
-                            <span className="min-w-0">
-                              <span className="block truncate text-[11px] font-bold text-[#334038]">
-                                {food.name}
-                              </span>
-                              <span className="block text-[9px] font-medium text-[#788279]">
-                                {formatTime(entry.minutes)} · {fmt(entry.amount * entry.quantity)}{' '}
-                                {food.servingUnit}
-                              </span>
-                            </span>
+                            <span className="sr-only">{food.name} · {formatTime(entry.minutes)} · {fmt(entry.amount * entry.quantity)} {food.servingUnit}</span>
                           </div>
                         )
                       })}
@@ -943,6 +1040,55 @@ export default function MealPlanner({
           </div>
         </section>
       </div>
+
+      {mealComposerOpen && (
+        <Modal onClose={() => setMealComposerOpen(false)} width="max-w-2xl">
+          <div className="p-6">
+            <div className="flex items-start justify-between">
+              <div><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#719078]">Composer</p><h2 className="mt-1 text-2xl font-semibold tracking-[-0.04em]">Créer un repas</h2><p className="mt-1 text-sm text-[#858e86]">Sélectionne plusieurs aliments : ils seront ajoutés ensemble au planning.</p></div>
+              <button onClick={() => setMealComposerOpen(false)} aria-label="Fermer" className="rounded-full bg-[#f1f3ef] p-2"><X size={17} /></button>
+            </div>
+            <label className="mt-5 block"><span className="mb-1 block text-xs font-medium text-[#7d867e]">Nom du repas</span><input value={mealName} onChange={(event) => setMealName(event.target.value)} className="w-full rounded-xl border border-[#dfe3dc] px-3 py-2.5 text-sm outline-none focus:border-[#6d9279]" /></label>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <label><span className="mb-1 block text-xs font-medium text-[#7d867e]">Jour</span><select value={mealDay} onChange={(event) => setMealDay(Number(event.target.value))} className="w-full rounded-xl border border-[#dfe3dc] bg-white px-3 py-2.5 text-sm">{FULL_DAYS.map((day, index) => <option key={day} value={index}>{day}</option>)}</select></label>
+              <label><span className="mb-1 block text-xs font-medium text-[#7d867e]">Heure</span><input type="time" value={mealTime} onChange={(event) => setMealTime(event.target.value)} className="w-full rounded-xl border border-[#dfe3dc] px-3 py-2.5 text-sm" /></label>
+            </div>
+            <div className="mt-4 max-h-64 overflow-y-auto rounded-xl border border-[#e1e5df] p-2">
+              {foods.slice(0, 500).map((food) => (
+                <label key={food.id} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-[#f5f7f3]">
+                  <input type="checkbox" checked={mealFoodIds.includes(food.id)} onChange={(event) => setMealFoodIds((current) => event.target.checked ? [...current, food.id] : current.filter((id) => id !== food.id))} />
+                  <FoodMark food={food} size="sm" />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{food.name}</span>
+                  <span className="text-xs text-[#8b948c]">{fmt(food.calories)} kcal/100</span>
+                </label>
+              ))}
+            </div>
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <span className="text-xs text-[#858e86]">{mealFoodIds.length} aliment(s) sélectionné(s)</span>
+              <button onClick={createMeal} disabled={!mealFoodIds.length} className="rounded-xl bg-[#315c46] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">Ajouter le repas</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {helpOpen && (
+        <Modal onClose={() => setHelpOpen(false)}>
+          <div className="p-6">
+            <div className="flex items-start justify-between">
+              <div><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#719078]">Guide rapide</p><h2 className="mt-1 text-2xl font-semibold tracking-[-0.04em]">Comment utiliser le planning</h2></div>
+              <button onClick={() => setHelpOpen(false)} aria-label="Fermer l’aide" className="rounded-full bg-[#f1f3ef] p-2"><X size={17} /></button>
+            </div>
+            <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#657068]">
+              <p><strong className="text-[#315c46]">Ajouter un aliment :</strong> fais glisser un aliment depuis la colonne de gauche vers le jour et l’heure souhaités, ou utilise le bouton +.</p>
+              <p><strong className="text-[#315c46]">Modifier :</strong> clique sur un aliment déjà placé pour modifier sa quantité ou le retirer. Tu peux aussi le déplacer par glisser-déposer.</p>
+              <p><strong className="text-[#315c46]">Naviguer :</strong> utilise les flèches pour changer de semaine ou de mois. « Aujourd’hui » recentre le planning sur la semaine actuelle.</p>
+              <p><strong className="text-[#315c46]">Zoomer :</strong> maintiens Ctrl (ou ⌘ sur Mac) et utilise la molette, ou double-clique dans une case du calendrier. Refais un double-clic pour revenir au zoom normal.</p>
+              <p><strong className="text-[#315c46]">Faire le bilan :</strong> clique sur les totaux en bas du calendrier pour consulter le résumé nutritionnel du jour ou de la semaine.</p>
+            </div>
+            <button onClick={() => setHelpOpen(false)} className="mt-6 w-full rounded-xl bg-[#315c46] py-3 text-sm font-semibold text-white">J’ai compris</button>
+          </div>
+        </Modal>
+      )}
 
       {detailFood && (
         <Modal onClose={() => setDetailFood(null)}>
@@ -1212,6 +1358,10 @@ export default function MealPlanner({
           summary={summary}
           dailyTotals={dailyTotals}
           weekTotal={weekTotal}
+          monthTotal={monthTotal}
+          monthlyWeekTotals={monthlyWeekTotals}
+          monthDays={new Date(currentWeekStart.getFullYear(), currentWeekStart.getMonth() + 1, 0).getDate()}
+          monthLabel={currentWeekStart.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
           goals={goals}
           entries={visibleEntries}
           foods={foods}
@@ -1226,22 +1376,31 @@ function SummaryModal({
   summary,
   dailyTotals,
   weekTotal,
+  monthTotal,
+  monthlyWeekTotals,
+  monthDays,
+  monthLabel,
   goals,
   entries,
   foods,
   onClose,
 }: {
-  summary: { type: 'day' | 'week'; day?: number }
+  summary: { type: 'day' | 'week' | 'month'; day?: number }
   dailyTotals: Nutrients[]
   weekTotal: Nutrients
+  monthTotal: Nutrients
+  monthlyWeekTotals: Nutrients[]
+  monthDays: number
+  monthLabel: string
   goals: Goals
   entries: MealEntry[]
   foods: PlannerFood[]
   onClose: () => void
 }) {
   const isWeek = summary.type === 'week'
-  const total = isWeek ? weekTotal : dailyTotals[summary.day ?? 0]
-  const multiplier = isWeek ? 7 : 1
+  const isMonth = summary.type === 'month'
+  const total = isWeek ? weekTotal : isMonth ? monthTotal : dailyTotals[summary.day ?? 0]
+  const multiplier = isWeek ? 7 : isMonth ? monthDays : 1
   const target = {
     calories: goals.calories * multiplier,
     protein: goals.protein * multiplier,
@@ -1260,10 +1419,10 @@ function SummaryModal({
         <div className="flex items-start justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#73917a]">
-              {isWeek ? 'Bilan sur 7 jours' : 'Bilan quotidien'}
+              {isWeek ? 'Bilan sur 7 jours' : isMonth ? `Bilan de ${monthLabel}` : 'Bilan quotidien'}
             </p>
             <h2 className="mt-1 text-2xl font-semibold tracking-[-0.04em]">
-              {isWeek ? 'Vue d’ensemble' : FULL_DAYS[summary.day ?? 0]}
+              {isWeek ? 'Vue d’ensemble' : isMonth ? 'Vue mensuelle' : FULL_DAYS[summary.day ?? 0]}
             </h2>
           </div>
           <button onClick={onClose} className="rounded-full bg-[#f1f3ef] p-2">
@@ -1306,6 +1465,25 @@ function SummaryModal({
                   <span className="text-center text-[9px] font-semibold text-[#858e86]">
                     {DAYS[index]}
                   </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {isMonth && (
+          <div className="mb-6">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold">Répartition par période du mois</h3>
+              <span className="text-[10px] text-[#8b948c]">Apports enregistrés</span>
+            </div>
+            <div className="flex h-36 items-end gap-3 rounded-2xl border border-[#e1e5df] bg-[#fafbf8] px-4 pb-4 pt-6">
+              {monthlyWeekTotals.map((week, index) => (
+                <div key={index} className="flex h-full flex-1 flex-col justify-end gap-2">
+                  <div className="flex flex-1 items-end justify-center">
+                    <span className="w-full max-w-8 rounded-t-md bg-[#6f9b7a]" style={{ height: `${Math.min(100, (week.calories / Math.max(1, goals.calories * 7)) * 100)}%` }} />
+                  </div>
+                  <span className="text-center text-[9px] font-semibold text-[#858e86]">S{index + 1}</span>
                 </div>
               ))}
             </div>
