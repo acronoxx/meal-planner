@@ -1,17 +1,109 @@
 # Meal Planner
 
+Weekly meal planner built for the UE ISI project (subject P6, IMT Atlantique).
+Plan your meals on a weekly calendar by dragging foods from a catalogue of
+more than 200,000 products, and see at a glance how each day compares with
+your nutritional goals.
 
+Authors: Alexis (data and store) and Nathan (interface).
 
+## Features
 
+- **Catalogue** of 218,828 foods from Open Food Facts, with search, food-group
+  filters, Nutri-Score and nutrient details.
+- **Weekly calendar**: drag foods or meals onto a time slot, move, duplicate,
+  resize portions, copy and paste, select several entries.
+- **Meals**: group foods into a named meal with an icon and a colour, reuse it.
+- **Goals**: daily targets per nutrient, entered by hand or computed from a
+  body profile (Mifflin–St Jeor equation); days over a limit are highlighted.
+- **Summary** of a day, a week, a month or a year.
+- **Notes** attached to a day.
+- **Undo / redo**, automatic save in the browser, import and export as JSON.
 
+## Getting started
 
+Requirements: Node.js (recent LTS) and npm. Python 3 only to regenerate the data.
 
+```bash
+npm install
+npm run dev       # development server
+npm run build     # type-check and production build in dist/
+npm run preview   # serve the production build
+npm run lint
+```
 
+The catalogue (`public/data/data.csv`) is already in the repository, so the app
+runs without generating anything.
 
+### Regenerating the data
 
-# Ressources
+1. Download the Open Food Facts CSV export
+   (`en.openfoodfacts.org.products.csv`, about 14 GB) from
+   <https://world.openfoodfacts.org/data> and put it in `data/`
+   (ignored by git, and kept out of `public/` so that Vite does not copy it).
+2. Run the script:
+
+```bash
+python3 utils/simplify_data.py                  # all valid products (France)
+python3 utils/simplify_data.py --limit 3000     # balanced sample of 3000 products
+python3 utils/simplify_data.py --help           # every option
+```
+
+It writes `public/data/data.csv` and `public/data/data.meta.json` (source,
+licence, filters and statistics). Only products with all eight nutrients
+(kcal, protein, fat, saturated fat, carbohydrates, sugars, fibre, sodium) and a
+known food group are kept, and each one gets an OpenMoji icon
+(`openmoji_file` column).
+
+## Project structure
+
+```
+data/                    raw Open Food Facts export (not versioned)
+public/data/             data.csv + data.meta.json, loaded at start-up
+public/openmoji/         icons
+utils/simplify_data.py   data extraction script
+src/
+  types/                 all the TypeScript types
+  stores/
+    slices/              one reducer per part of the state
+    actions.ts           union of every action
+    store.ts             root reducer and middlewares
+    selectors.ts         derived data (totals, entries per day...)
+    actionCreators.ts    user gestures -> actions (ids, dates, quantities)
+  services/              catalogue loading and search (Web Worker)
+  utils/                 dates, nutrition, goals, validation
+  components/, views/    interface
+prototypes/              earlier prototypes (not part of the app)
+```
+
+## Architecture
+
+- **Flux with Zustand**: the state lives in a single store using the `redux`
+  middleware. Components dispatch past-tense events (`calendar/created`,
+  `meals/updated`...) through action creators, and pure reducers compute the
+  new state. Totals are never stored: they are derived by selectors.
+- **Middlewares**: `persist` saves the domain data (calendar, meals, goals,
+  notes, profile) in `localStorage` and validates it when it is read back;
+  `zundo` records the same data for undo/redo, one step per user gesture.
+- **Catalogue in a Web Worker**: parsing the CSV, building the search index and
+  running the searches happen off the main thread, so the interface never
+  freezes even with the full catalogue.
+
+## Data and licences
+
+- Food data: © Open Food Facts contributors, <https://world.openfoodfacts.org>,
+  under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+  `public/data/data.csv` is an adapted version of that database and is
+  distributed under the same licence.
+- Icons: [OpenMoji](https://openmoji.org), the open-source emoji and icon
+  project, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## Ressources
 
 - Flux Pattern: https://16.reactjs.org/blog/2014/05/06/flux.html
 - State, Actions, and Reducers: https://redux.js.org/tutorials/fundamentals/part-3-state-actions-reducers
 - PapaParse: https://betterstack.com/community/guides/scaling-nodejs/parsing-csv-files-with-papa-parse/
 - Redux: https://redux.js.org/
+- Zustand `redux` middleware: https://zustand.docs.pmnd.rs/middlewares/redux
+- zundo (undo/redo): https://github.com/charkoal/zundo
+- Web Workers: https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers

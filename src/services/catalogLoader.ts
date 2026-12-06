@@ -41,7 +41,7 @@ export async function loadCatalog(
   }
 }
 
-function rowToFood(row: Row): Food | null {
+export function rowToFood(row: Row): Food | null {
   if (isBlank(row["id"]) || isBlank(row["name"])) {
     return null;
   }

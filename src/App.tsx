@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { loadCatalog } from "./services/catalogLoader";
+import { startCatalog } from "./services/catalogSearch";
 import "./App.css";
 import { useAppStore } from "./stores/store";
 
@@ -8,7 +8,10 @@ function App() {
 
   useEffect(() => {
     if (useAppStore.getState().catalog.status !== "idle") return;
-    loadCatalog(new URL("/data/data.csv", window.location.href).href, dispatch);
+    startCatalog(
+      new URL("/data/data.csv", window.location.href).href,
+      dispatch,
+    );
   }, [dispatch]);
 
   return <>Meal Planner</>;

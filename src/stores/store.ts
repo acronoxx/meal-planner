@@ -3,6 +3,8 @@ import { persist, redux } from "zustand/middleware";
 import { temporal } from "zundo";
 import { shallow } from "zustand/shallow";
 
+import type { Workspace } from "../types";
+import { parseWorkspace } from "../utils/validate";
 import type { Action } from "./actions";
 import {
   catalogInitial,
@@ -36,6 +38,12 @@ import {
 } from "./slices/notes";
 import { uiInitial, uiReducer, type UiState, type UiAction } from "./slices/ui";
 import {
+  profileInitial,
+  profileReducer,
+  type ProfileAction,
+  type ProfileState,
+} from "./slices/profile";
+import {
   selectionInitial,
   selectionReducer,
   type SelectionState,
@@ -50,6 +58,7 @@ export type AppState = {
   notes: NotesState;
   ui: UiState;
   selection: SelectionState;
+  profile: ProfileState;
 };
 
 export const initialState: AppState = {
@@ -60,9 +69,14 @@ export const initialState: AppState = {
   notes: notesInitial,
   ui: uiInitial,
   selection: selectionInitial,
+  profile: profileInitial,
 };
 
 export function rootReducer(state: AppState, action: Action): AppState {
+  if (action.type === "workspace/loaded") {
+    return { ...state, ...action.payload, selection: selectionInitial };
+  }
+
   const catalog = catalogReducer(state.catalog, action as CatalogAction);
   const calendar = calendarReducer(
     state.calendar,
@@ -72,6 +86,7 @@ export function rootReducer(state: AppState, action: Action): AppState {
   const goals = goalsReducer(state.goals, action as GoalsAction);
   const notes = notesReducer(state.notes, action as NotesAction);
   const ui = uiReducer(state.ui, action as UiAction);
+  const profile = profileReducer(state.profile, action as ProfileAction);
   const selection = selectionReducer(
     state.selection,
     action as SelectionAction | CalendarAction | MealsAction,
@@ -84,21 +99,25 @@ export function rootReducer(state: AppState, action: Action): AppState {
     goals === state.goals &&
     notes === state.notes &&
     ui === state.ui &&
-    selection === state.selection
+    selection === state.selection &&
+    profile === state.profile
   )
     return state;
 
-  return { catalog, calendar, meals, goals, notes, ui, selection };
+  return { catalog, calendar, meals, goals, notes, ui, selection, profile };
 }
 
 // Domain data: the part saved in localStorage and tracked by undo/redo.
 // catalog (reloaded from the CSV), ui and selection are left out.
-const domain = (state: AppState) => ({
-  calendar: state.calendar,
-  meals: state.meals,
-  goals: state.goals,
-  notes: state.notes,
-});
+export function domain(state: AppState): Workspace {
+  return {
+    calendar: state.calendar,
+    meals: state.meals,
+    goals: state.goals,
+    notes: state.notes,
+    profile: state.profile,
+  };
+}
 
 export const useAppStore = create(
   persist(
@@ -106,12 +125,17 @@ export const useAppStore = create(
       partialize: domain,
       // Only record a step when the domain data changed (not on ui/selection).
       equality: shallow,
-      limit: 100,
+      limit: 100, // Max undo steps stored
     }),
     {
       name: "meal-planner",
       version: 1,
       partialize: domain,
+      // localStorage can be edited by anyone so we validate before using it.
+      merge: (persisted, current) => {
+        const saved = parseWorkspace(persisted);
+        return saved ? { ...current, ...saved.workspace } : current;
+      },
     },
   ),
 );

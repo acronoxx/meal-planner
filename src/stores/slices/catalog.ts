@@ -33,12 +33,11 @@ export function catalogReducer(
     }
 
     case "catalog/chunkLoaded": {
+      const foods = { ...state.foods };
+      for (const it of action.payload.foods) foods[it.id] = it;
       return {
         ...state,
-        foods: {
-          ...state.foods,
-          ...Object.fromEntries(action.payload.foods.map((it) => [it.id, it])),
-        },
+        foods,
         rejected: state.rejected + action.payload.rejected,
       };
     }
