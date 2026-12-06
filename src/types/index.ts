@@ -1,4 +1,10 @@
-// Main types
+// Dates
+
+export type DateString = string; // "YYYY-MM-DDTHH:MM:SS"
+
+export type DayString = string; // "YYYY-MM-DD"
+
+// Catalog
 
 export type Food = {
   id: string;
@@ -19,21 +25,13 @@ export type Food = {
   saturatedFat_100: number;
 };
 
-export type Meal = {
-  id: string;
-  name: string;
-  image: string;
-  color: string;
-  items: MealItem[];
-  archived: boolean;
-};
+export type Nutriscore = "a" | "b" | "c" | "d" | "e" | null;
 
-export type Entry = {
-  id: string;
-  date: DateString;
-  mealId: string | null;
-  items: MealItem[];
-};
+export type Unit = "g" | "mL";
+
+export type Row = Record<string, string>;
+
+// Nutrition
 
 export type Goals = {
   kcal: number | null;
@@ -46,25 +44,54 @@ export type Goals = {
   saturatedFat: number | null;
 };
 
+export type NutrientKey = keyof Goals;
+
+export type Nutrients = Record<NutrientKey, number>;
+
+// Planning
+
+export type Entry = {
+  id: string;
+  date: DateString;
+  mealId: string | null;
+  items: MealItem[];
+};
+
+export type Meal = {
+  id: string;
+  name: string;
+  image: string;
+  color: string;
+  items: MealItem[];
+  archived: boolean;
+};
+
+export type MealItem = { id: string; foodId: string; qty: number };
+
 export type Note = {
   id: string;
   date: DateString;
   content: string;
 };
 
-// Secondary types
+// Profile
 
-export type Nutriscore = "a" | "b" | "c" | "d" | "e" | null;
+export type Profile = {
+  weight: number;
+  height: number;
+  age: number;
+  sportHours: number;
+  sex: Sex;
+  objective: Objective;
+};
 
-export type DateString = string; // "YYYY-MM-DDTHH:MM:SS"
+export type Sex = "man" | "woman" | "other";
 
-export type Unit = "g" | "mL";
+export type Objective = "lose" | "maintain" | "gain";
 
-export type MealItem = { id: string; foodId: string; qty: number };
+// Interface
 
 export type Status = "idle" | "loading" | "ready" | "error";
-
-export type Row = Record<string, string>;
 
 export type TileName =
   | "catalog"
@@ -77,9 +104,21 @@ export type TileName =
   | "weekTotals"
   | "yearTotals";
 
-  export type Hovered =
-  | { kind: "day"; date: string }
+export type Hovered =
+  | { kind: "day"; date: DayString }
   | { kind: "food"; id: string }
   | { kind: "entry"; id: string }
   | { kind: "meal"; id: string }
   | null;
+
+export type SummaryPeriod = "day" | "week" | "month" | "year";
+
+// Save
+
+export type Workspace = {
+  calendar: Record<string, Entry>;
+  meals: Record<string, Meal>;
+  goals: Goals;
+  notes: Record<string, Note>;
+  profile: Profile;
+};
