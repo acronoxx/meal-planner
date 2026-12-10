@@ -91,3 +91,19 @@ export function notesByDay(
   }
   return out;
 }
+
+// Foods and meals contained in the selected entries (linking: highlighted in the catalog).
+export function selectionContent(
+  calendar: Record<string, Entry>,
+  ids: string[],
+): { foods: Set<string>; meals: Set<string> } {
+  const foods = new Set<string>();
+  const meals = new Set<string>();
+  for (const id of ids) {
+    const e = calendar[id];
+    if (!e) continue;
+    if (e.mealId) meals.add(e.mealId);
+    for (const it of e.items) foods.add(it.foodId);
+  }
+  return { foods, meals };
+}

@@ -94,7 +94,13 @@ export type Objective = "lose" | "maintain" | "gain";
 export type Status = "idle" | "loading" | "ready" | "error";
 
 export type TileName =
-  "catalog" | "details" | "help" | "history" | "goals" | "nutrientMap";
+  | "catalog"
+  | "details"
+  | "help"
+  | "history"
+  | "goals"
+  | "nutrientMap"
+  | "selection";
 
 export type Hovered =
   | { kind: "day"; date: DayString }

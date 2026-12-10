@@ -56,6 +56,10 @@ import { entryLook } from "../../utils/entryLook";
 import { add, EMPTY, entryNutrients, fmt } from "../../utils/nutrition";
 import { normalize, tokens } from "../../utils/search";
 import { usePaletteDrag } from "../dnd/paletteDragContext";
+import {
+  previewedEntry,
+  usePortionPreview,
+} from "../selection/portionPreview";
 import { EntryBlock, type Detail } from "./EntryBlock";
 import {
   chipSize,
@@ -170,6 +174,8 @@ export function CalendarView() {
   const selectedIds = useAppStore((s) => s.selection.ids);
   const hovered = useAppStore((s) => s.selection.hoveredElement);
   const { drag: paletteDrag } = usePaletteDrag();
+  // Portion being dragged in the selection panel (transient, outside the store).
+  const portion = usePortionPreview();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -769,9 +775,16 @@ export function CalendarView() {
           ),
           1,
         );
+    } else if (portion) {
+      const e = calendar[portion.entryId];
+      if (e) {
+        const day = splitDate(e.date).day;
+        shift(day, entryNutrients(e, foods), -1);
+        shift(day, entryNutrients(previewedEntry(e, portion), foods), 1);
+      }
     }
     return out;
-  }, [days, totals, gesture, calendar, foods, paletteDrag]);
+  }, [days, totals, gesture, calendar, foods, paletteDrag, portion]);
 
   const weekTotal = useMemo(
     () => days.reduce((acc, d) => add(acc, projected.get(d)!), EMPTY),
@@ -810,6 +823,18 @@ export function CalendarView() {
       lines = entry.items.map((it) => {
         const f = foods[it.foodId];
         return `${f?.name ?? "…"} · ${fmt(Math.max(5, Math.round(it.qty * gesture.factor)))} ${f?.unit ?? "g"}`;
+      });
+    }
+    if (portion?.entryId === b.id) {
+      // Live size while a portion is dragged in the selection panel.
+      const shown = previewedEntry(entry, portion);
+      kcal = entryNutrients(shown, foods).kcal;
+      const s = chipSize(kcal, zoom);
+      if (b.kind === "chip") width = s;
+      height = s;
+      lines = shown.items.map((it) => {
+        const f = foods[it.foodId];
+        return `${f?.name ?? "…"} · ${fmt(it.qty)} ${f?.unit ?? "g"}`;
       });
     }
     const hoveredEntry = hovered?.kind === "entry" && hovered.id === b.id;

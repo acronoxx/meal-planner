@@ -323,9 +323,10 @@ export function saveMeal(
 }
 
 // Side panel (right): help or history, one at a time.
-export function toggleSidePanel(tile: "help" | "history") {
-  const other = tile === "help" ? "history" : "help";
-  closeTile(other);
+// Side panels on the right: one at a time.
+const SIDE_PANELS = ["help", "history", "selection"] as const;
+export function toggleSidePanel(tile: (typeof SIDE_PANELS)[number]) {
+  for (const other of SIDE_PANELS) if (other !== tile) closeTile(other);
   if (state().ui.visibleTiles[tile]) closeTile(tile);
   else openTile(tile);
 }

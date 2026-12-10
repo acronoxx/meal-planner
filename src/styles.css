@@ -2385,3 +2385,171 @@ body.dragging * {
   border: 1px solid #f0d58f;
   white-space: pre-wrap;
 }
+
+/* Linking: foods and meals of the calendar selection, in the catalog */
+.food-row.linked,
+.meal-card.linked {
+  background: var(--accent-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* Selection panel (side panel, views/selection/SelectionPanel.tsx) */
+.icon-btn.with-count {
+  position: relative;
+}
+.btn-count {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  border: 2px solid var(--panel);
+  box-sizing: content-box;
+}
+.icon-btn.active .btn-count {
+  background: var(--text);
+}
+.tiles h3 {
+  margin: 12px 0 6px;
+  font-size: 12px;
+}
+.sel-entries {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sel-entry {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--c);
+  border-radius: 10px;
+  padding: 7px 8px;
+  background: var(--panel);
+  transition: background 0.1s;
+}
+.sel-entry.hovered {
+  background: var(--accent-2);
+}
+.sel-entry-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+.sel-entry-title {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.sel-entry-title strong {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sel-entry-kcal {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sel-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 58px 22px;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 3px 4px;
+  margin: 0 -4px;
+  border-radius: 6px;
+}
+.sel-item.linked {
+  background: var(--accent-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.sel-item-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sel-item-qty {
+  display: grid;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.sel-item .icon-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+}
+
+/* Portion slider (own pointer events) */
+.portion {
+  position: relative;
+  height: 22px;
+  cursor: ew-resize;
+  touch-action: none;
+  border-radius: 6px;
+  outline: none;
+}
+.portion:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-2);
+}
+.portion-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.portion-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.55;
+}
+.portion-thumb {
+  position: absolute;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 3px rgb(20 30 25 / 20%);
+  transition: transform 0.1s;
+}
+.portion:hover .portion-thumb,
+.portion.dragging .portion-thumb {
+  transform: scale(1.2);
+}
+.portion.dragging .portion-fill {
+  opacity: 1;
+}
+
+/* Side panels take the full height of the column (no gap under them) */
+.tiles > .tile {
+  flex: 1 1 auto;
+}
+.tiles .tile-body {
+  flex: 1;
+}
+.btn.wide.sel-footer {
+  margin-top: auto;
+}
+.tiles .tile-body > .empty {
+  margin: auto 0;
+  text-align: center;
+}

@@ -36,6 +36,8 @@ function App() {
         useAppStore.temporal.getState().redo();
       } else if (!mod && e.key === "?" && !isTyping(e.target)) {
         toggleSidePanel("help");
+      } else if (!mod && k === "s" && !isTyping(e.target)) {
+        toggleSidePanel("selection");
       } else if (!mod && e.key === "/" && !isTyping(e.target)) {
         e.preventDefault();
         if (!useAppStore.getState().ui.visibleTiles.catalog)

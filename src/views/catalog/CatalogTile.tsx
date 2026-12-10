@@ -20,7 +20,7 @@ import {
   showDetails,
   quickAddFood,
 } from "../../stores/actionCreators";
-import { activeMeals } from "../../stores/selectors";
+import { activeMeals, selectionContent } from "../../stores/selectors";
 import {
   catalogOrder,
   getProgress,
@@ -37,6 +37,14 @@ import { usePaletteDrag } from "../dnd/paletteDragContext";
 
 const ROW_H = 54;
 const OVERSCAN = 6;
+
+// Content of the calendar selection, recomputed only when the selection or the
+// calendar changes (not on hover).
+function useSelectionContent() {
+  const calendar = useAppStore((s) => s.calendar);
+  const ids = useAppStore((s) => s.selection.ids);
+  return useMemo(() => selectionContent(calendar, ids), [calendar, ids]);
+}
 
 export function CatalogTile() {
   const dispatch = useAppStore((s) => s.dispatch);
@@ -190,6 +198,7 @@ function VirtualFoods({
   const [scroll, setScroll] = useState(0);
   const [height, setHeight] = useState(400);
   const order = catalogOrder();
+  const selection = useSelectionContent();
 
   useLayoutEffect(() => {
     const el = ref.current!;
@@ -227,7 +236,12 @@ function VirtualFoods({
     >
       <div style={{ height: result.total * ROW_H, position: "relative" }}>
         {rows.map(({ food, top }) => (
-          <FoodRow key={food.id} food={food} top={top} />
+          <FoodRow
+            key={food.id}
+            food={food}
+            top={top}
+            linked={selection.foods.has(food.id)}
+          />
         ))}
       </div>
     </div>
@@ -245,9 +259,11 @@ const NUTRI_COLORS: Record<string, string> = {
 const FoodRow = memo(function FoodRow({
   food,
   top,
+  linked,
 }: {
   food: Food;
   top: number;
+  linked: boolean; // in the entries selected in the calendar
 }) {
   const dispatch = useAppStore((s) => s.dispatch);
   const inspected = useAppStore((s) => s.ui.inspectedFoodId === food.id);
@@ -255,7 +271,7 @@ const FoodRow = memo(function FoodRow({
   const color = groupColor(food.group);
   return (
     <div
-      className={`food-row${inspected ? " inspected" : ""}`}
+      className={`food-row${inspected ? " inspected" : ""}${linked ? " linked" : ""}`}
       style={{ top, height: ROW_H }}
       onPointerDown={(e) =>
         start(
@@ -316,6 +332,7 @@ function MealsList({
   foods: Record<string, Food>;
   selectionSize: number;
 }) {
+  const selection = useSelectionContent();
   return (
     <div className="meals" data-drop="meals">
       <button
@@ -343,6 +360,7 @@ function MealsList({
         <MealCard
           key={m.id}
           meal={m}
+          linked={selection.meals.has(m.id)}
           kcal={itemsNutrients(m.items, foods).kcal}
         />
       ))}
@@ -351,12 +369,20 @@ function MealsList({
   );
 }
 
-function MealCard({ meal, kcal }: { meal: Meal; kcal: number }) {
+function MealCard({
+  meal,
+  kcal,
+  linked,
+}: {
+  meal: Meal;
+  kcal: number;
+  linked: boolean; // used by an entry selected in the calendar
+}) {
   const dispatch = useAppStore((s) => s.dispatch);
   const { start } = usePaletteDrag();
   return (
     <div
-      className="meal-card"
+      className={`meal-card${linked ? " linked" : ""}`}
       style={{ ["--c" as string]: meal.color }}
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest("button")) return;

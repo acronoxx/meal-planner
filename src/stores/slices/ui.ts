@@ -29,6 +29,7 @@ export const uiInitial: UiState = {
     history: false,
     goals: false,
     nutrientMap: false,
+    selection: false, // side panel of the calendar selection
   },
   clipboard: [],
   inspectedFoodId: null,

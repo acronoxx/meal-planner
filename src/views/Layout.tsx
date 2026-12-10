@@ -1,6 +1,6 @@
 // Page layout: toolbar, palette (collapsible catalog panel, as in v5), primary
 // view (takes all the remaining width); pop-ups (details, goals, history, help,
-// bilan, meal editor). No secondary tile for now (to decide later).
+// bilan, meal editor); side panel on the right: selection, history or help.
 
 import { Icon } from "../components/Icon";
 import { useAppStore } from "../stores/store";
@@ -12,6 +12,7 @@ import { GoalsModal } from "./goals/GoalsModal";
 import { HelpPanel } from "./help/HelpPanel";
 import { HistoryPanel } from "./history/HistoryPanel";
 import { NotesModal } from "./notes/NotesModal";
+import { SelectionPanel } from "./selection/SelectionPanel";
 import { StatusBar } from "./StatusBar";
 import { SummaryModal } from "./summary/SummaryModal";
 import { MealEditorModal } from "./meals/MealEditorModal";
@@ -20,6 +21,7 @@ import { Toolbar } from "./Toolbar";
 export function Layout() {
   const dispatch = useAppStore((s) => s.dispatch);
   const t = useAppStore((s) => s.ui.visibleTiles);
+  const side = t.selection || t.history || t.help;
   const summary = useAppStore((s) => s.ui.summary);
   const mealEditor = useAppStore((s) => s.ui.mealEditor);
   const notesDay = useAppStore((s) => s.ui.notesDay);
@@ -29,7 +31,7 @@ export function Layout() {
       <div className="app">
         <Toolbar />
         <main
-          className={`workspace${t.catalog ? "" : " catalog-closed"}${t.help || t.history ? " with-side" : ""}`}
+          className={`workspace${t.catalog ? "" : " catalog-closed"}${side ? " with-side" : ""}`}
         >
           {t.catalog ? (
             <aside className="palette">
@@ -54,9 +56,15 @@ export function Layout() {
             </aside>
           )}
           <CalendarView />
-          {(t.help || t.history) && (
+          {side && (
             <aside className="tiles">
-              {t.history ? <HistoryPanel /> : <HelpPanel />}
+              {t.selection ? (
+                <SelectionPanel />
+              ) : t.history ? (
+                <HistoryPanel />
+              ) : (
+                <HelpPanel />
+              )}
             </aside>
           )}
         </main>

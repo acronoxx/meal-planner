@@ -27,6 +27,10 @@ const GESTURES: [string, string][] = [
   ],
   ["Clic sur un aliment du catalogue", "sa fiche"],
   ["Clic sur un repas", "le modifier (nom, icône, couleur, aliments)"],
+  [
+    "Glisser une portion (panneau Sélection)",
+    "change la quantité, l'entrée suit en direct (Échap annule)",
+  ],
   ["Clic droit", "menu contextuel"],
   [
     "Clic droit → « Ajouter une note »",
@@ -43,6 +47,7 @@ const SHORTCUTS: [string, string][] = [
   ["Ctrl G", "repas avec la sélection"],
   ["Ctrl A", "sélectionner la semaine"],
   ["N", "note sur le jour (sélection ou dernier jour pointé)"],
+  ["S", "panneau Sélection (portions et total)"],
   ["Flèches (Maj : 1 h)", "déplacer la sélection"],
   ["Échap", "annuler le geste / fermer"],
   ["0 · / · ?", "recentrer · rechercher · aide"],

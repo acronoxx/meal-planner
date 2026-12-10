@@ -28,6 +28,7 @@ const PATHS = {
   panelClose: "M3 4h18v16H3zM9 4v16M16 15l-3-3 3-3",
   panelOpen: "M3 4h18v16H3zM9 4v16M14 9l3 3-3 3",
   note: "M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9zM15 3v6h6M8 13h8M8 17h5",
+  list: "M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01",
   sparkles: "M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z",
 } as const;
 

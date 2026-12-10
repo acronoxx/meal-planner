@@ -24,6 +24,8 @@ export function Toolbar() {
   const zoom = useAppStore((s) => s.ui.zoomLevel);
   const helpOpen = useAppStore((s) => s.ui.visibleTiles.help);
   const historyOpen = useAppStore((s) => s.ui.visibleTiles.history);
+  const selectionOpen = useAppStore((s) => s.ui.visibleTiles.selection);
+  const selectionSize = useAppStore((s) => s.selection.ids.length);
   const canUndo = useStore(
     useAppStore.temporal,
     (s) => s.pastStates.length > 0,
@@ -216,6 +218,16 @@ export function Toolbar() {
         </button>
         <button className="btn" onClick={() => openTile("goals")}>
           <Icon name="target" /> Objectifs
+        </button>
+        <button
+          className={`icon-btn round bordered with-count${selectionOpen ? " active" : ""}`}
+          aria-pressed={selectionOpen}
+          onClick={() => toggleSidePanel("selection")}
+          aria-label="Sélection"
+          title="Sélection : portions et total (S)"
+        >
+          <Icon name="list" size={18} />
+          {selectionSize > 0 && <span className="btn-count">{selectionSize}</span>}
         </button>
         <button
           className={`icon-btn round bordered${historyOpen ? " active" : ""}`}

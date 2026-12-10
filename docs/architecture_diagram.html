@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Meal Planner — software architecture</title>
+<style>
+  @page { size: 1300px 1070px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1300px; height: 1070px; }
+  body {
+    position: relative;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #1f2a23;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .abs { position: absolute; }
+  h1 { position: absolute; left: 44px; top: 34px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { position: absolute; left: 44px; top: 76px; font-size: 13.5px; color: #6b7570; }
+  .section { position: absolute; border-radius: 14px; border: 1px solid; }
+  .s-head {
+    position: absolute; left: 14px; top: 14px; display: flex; align-items: center; gap: 9px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  }
+  .s-head .n {
+    width: 20px; height: 20px; border-radius: 50%; color: #fff; display: grid; place-items: center;
+    font-size: 11px; letter-spacing: 0;
+  }
+  .s-head .extra { font-weight: 400; text-transform: none; letter-spacing: 0; color: #8a6a2f; font-size: 12px; }
+  .box {
+    position: absolute; background: #fff; border: 1px solid #d9ded8; border-radius: 8px;
+    padding: 8px 11px; font-size: 11.5px; line-height: 1.38; color: #3b4640;
+  }
+  .box b, .box strong { color: #1f2a23; font-size: 12.5px; font-weight: 650; }
+  .box .t { display: block; color: #1f2a23; font-size: 12.5px; font-weight: 650; margin-bottom: 2px; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 11px; color: #555f59; }
+  i { color: #555f59; }
+  .tag {
+    display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; padding: 1px 5px;
+    border-radius: 4px; vertical-align: 1px; margin-left: 4px;
+  }
+  .tag.sec { background: #fbe9c9; color: #9a6a12; }
+  .tag.pri { background: #f2c46f; color: #5e3f00; }
+  .blue { background: #eef4fd; border-color: #cfe0f6; } .blue .s-head { color: #2f5ea8; } .blue .n { background: #3f74c9; }
+  .purple { background: #f4f0fb; border-color: #dfd5f2; } .purple .s-head { color: #6a4bb5; } .purple .n { background: #7a5bc6; }
+  .green { background: #eef5f0; border-color: #cfe3d6; } .green .s-head { color: #2f6b4f; } .green .n { background: #2f6b4f; }
+  .orange { background: #fdf6ea; border-color: #f0dcb5; } .orange .s-head { color: #b7791f; } .orange .n { background: #c98a2b; }
+  .grey { background: #f4f5f3; border-color: #dcdfdb; }
+  .comp { border-color: #ecd9b4; font-size: 11px; padding: 6px 10px; }
+  .comp.primary { border-color: #d39a3a; border-width: 1.5px; }
+  .comp.secondary { border-color: #e2b768; }
+  .lbl { position: absolute; font-size: 10.5px; color: #4b5650; background: #fff; padding: 0 3px; white-space: nowrap; }
+  .lbl.c { transform: translateX(-50%); text-align: center; }
+  .rail { position: absolute; width: 2px; background: #ecd5a6; }
+  .legend { position: absolute; left: 44px; top: 1036px; display: flex; gap: 46px; font-size: 11px; color: #6b7570; align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend svg { overflow: visible; }
+  ul.tr { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 16px; }
+  ul.tr li { font-size: 11.3px; line-height: 1.35; }
+  ul.tr li b { font-size: 11.8px; }
+  svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<h1>Meal Planner — software architecture</h1>
+<div class="sub">UE ISI · P6 Weekly meal planner · updated 10/12/2026 · React 19, TypeScript, Zustand (redux middleware), zundo, Web Worker</div>
+
+<!-- 1 DATA PREPARATION -->
+<div class="section blue" style="left:44px; top:106px; width:281px; height:336px;">
+  <div class="s-head"><span class="n">1</span>Data preparation · offline</div>
+</div>
+<div class="box" style="left:58px; top:150px; width:253px; height:68px;">
+  <span class="t">Open Food Facts export</span>
+  <code>data/en.openfoodfacts.org.products.csv</code><br />~14 GB · ODbL licence
+</div>
+<div class="box" style="left:58px; top:240px; width:253px; height:86px;">
+  <span class="t">utils/simplify_data.py</span>
+  France only · all 8 nutrients · known PNNS group · deduplication · picks an OpenMoji icon
+</div>
+<div class="box" style="left:58px; top:344px; width:118px; height:84px;">
+  <span class="t">data.csv</span><code>public/data/</code><br />218,828 foods · 28 MB
+</div>
+<div class="box" style="left:186px; top:344px; width:125px; height:84px;">
+  <span class="t">OpenMoji icons</span><code>public/openmoji/</code><br />CC BY-SA 4.0
+</div>
+
+<!-- 2 WEB WORKER -->
+<div class="section purple" style="left:44px; top:470px; width:281px; height:300px;">
+  <div class="s-head"><span class="n">2</span>Web Worker · catalogWorker.ts</div>
+</div>
+<div class="box" style="left:58px; top:512px; width:253px; height:54px;">
+  <span class="t">Load</span>fetch + PapaParse, <code>rowToFood</code>
+</div>
+<div class="box" style="left:58px; top:586px; width:253px; height:64px;">
+  <span class="t">Search index</span>normalised keys, sorted by name, food groups
+</div>
+<div class="box" style="left:58px; top:672px; width:253px; height:72px;">
+  <span class="t">search(query, group)</span>relevance ranking, results as a transferred <code>Int32Array</code>
+</div>
+
+<!-- utils -->
+<div class="box grey" style="left:44px; top:796px; width:281px; height:72px; border-radius:10px;">
+  <span class="t">utils/ (shared, pure functions)</span>
+  dates · nutrition · search · goalsCalc (Mifflin–St Jeor) · validate · colors · entryLook · dom
+</div>
+
+<!-- 3 CATALOGSEARCH -->
+<div class="section purple" style="left:382px; top:106px; width:328px; height:126px;">
+  <div class="s-head"><span class="n">3</span>catalogSearch.ts · main thread</div>
+</div>
+<div class="box" style="left:396px; top:150px; width:300px; height:66px;">
+  <code>startCatalog · searchCatalog</code><br />talks to the worker; loading progress read with <code>useSyncExternalStore</code> (not in the store)
+</div>
+
+<!-- 4 STORE -->
+<div class="section green" style="left:382px; top:260px; width:328px; height:524px;">
+  <div class="s-head"><span class="n">4</span>Zustand store · useAppStore</div>
+</div>
+<div class="box" style="left:396px; top:302px; width:300px; height:86px;">
+  <span class="t">persist</span>saves the domain in localStorage <code>"meal-planner"</code>; restored data checked by <code>utils/validate.ts</code>
+</div>
+<div class="box" style="left:396px; top:406px; width:300px; height:56px;">
+  <span class="t">temporal (zundo)</span>undo / redo on the domain only, 100 steps
+</div>
+<div class="box" style="left:396px; top:482px; width:300px; height:68px;">
+  <span class="t">redux</span><code>dispatch(action) → rootReducer</code> → every slice (pure reducers)
+</div>
+<div class="box" style="left:396px; top:570px; width:140px; height:110px; background:#dcece2; border-color:#b9d6c4;">
+  <span class="t">Domain = Workspace</span>calendar · meals · goals · notes · profile<br /><i>saved + undoable</i>
+</div>
+<div class="box" style="left:550px; top:570px; width:146px; height:110px;">
+  <span class="t">Other slices</span>catalog · selection (ids, hovered: <i>linking</i>) · ui (tiles, week, zoom, pop-ups)
+</div>
+<div class="box" style="left:382px; top:812px; width:154px; height:56px; text-align:center; background:#f6f8fb;">
+  <span class="t">localStorage</span>browser
+</div>
+<div class="box" style="left:552px; top:812px; width:158px; height:56px; text-align:center; background:#f6f8fb;">
+  <span class="t">JSON file</span>export / import
+</div>
+
+<!-- 7 ACTION CREATORS -->
+<div class="section green" style="left:768px; top:106px; width:494px; height:110px;">
+  <div class="s-head"><span class="n">7</span>actionCreators.ts</div>
+</div>
+<div class="box" style="left:782px; top:148px; width:466px; height:52px;">
+  gesture → past-tense action · ids, dates, clamped quantities · <code>dispatchAll</code> = one undo step
+</div>
+
+<!-- 6 REACT COMPONENTS -->
+<div class="section orange" style="left:768px; top:244px; width:494px; height:470px;">
+  <div class="s-head"><span class="n">6</span>React components <span class="extra">· [store data read]</span></div>
+</div>
+<div class="rail" style="left:796px; top:322px; height:378px;"></div>
+<div class="rail" style="left:824px; top:360px; height:340px;"></div>
+<div class="rail" style="left:852px; top:398px; height:302px;"></div>
+<div class="box comp" style="left:782px; top:288px; width:466px; height:34px;">
+  <b>App</b> &nbsp;starts the catalogue · global shortcuts (undo, ? help, S selection, / search)
+</div>
+<div class="box comp" style="left:810px; top:326px; width:438px; height:34px;">
+  <b>PaletteDragProvider</b> &nbsp;drag from the palette · <i>local gesture state</i>
+</div>
+<div class="box comp" style="left:838px; top:364px; width:410px; height:34px;">
+  <b>Layout</b> &nbsp;[ui.visibleTiles, pop-ups] · one side panel at a time
+</div>
+<div class="box comp" style="left:866px; top:402px; width:382px; height:34px;">
+  <b>Toolbar</b> &nbsp;week, zoom, undo, side panels, import / export
+</div>
+<div class="box comp secondary" style="left:866px; top:440px; width:382px; height:46px;">
+  <b>CatalogTile</b><span class="tag sec">SECONDARY</span><br />[searchText, catalog, meals, selection] → FoodRow · MealCard
+</div>
+<div class="box comp primary" style="left:866px; top:490px; width:382px; height:46px;">
+  <b>CalendarView</b><span class="tag pri">PRIMARY</span><br />[calendar, foods, selection, goals, ui] + portionPreview · <i>local gesture</i>
+</div>
+<div class="box comp secondary" style="left:866px; top:540px; width:382px; height:46px;">
+  <b>SelectionPanel</b><span class="tag sec">SECONDARY</span><br />[selection, calendar, foods, goals] → PortionSlider (<i>local drag</i>)
+</div>
+<div class="box comp" style="left:866px; top:590px; width:382px; height:34px;">
+  <b>HistoryPanel | HelpPanel</b> &nbsp;side panels · [zundo history]
+</div>
+<div class="box comp" style="left:866px; top:628px; width:382px; height:34px;">
+  <b>StatusBar</b> &nbsp;[catalog status, selection]
+</div>
+<div class="box comp" style="left:866px; top:666px; width:382px; height:34px;">
+  <b>Pop-ups</b> &nbsp;Details · Goals · Summary · MealEditor <i>(local draft)</i> · Notes
+</div>
+
+<!-- 5 SELECTORS -->
+<div class="section green" style="left:768px; top:772px; width:494px; height:106px;">
+  <div class="s-head"><span class="n">5</span>selectors.ts</div>
+</div>
+<div class="box" style="left:782px; top:814px; width:466px; height:50px;">
+  entries / notes per day · totals <b>derived, never stored</b> · selectionContent · a component re-renders only if what it selects changes
+</div>
+
+<!-- 8 TRANSIENT STATE -->
+<div class="section orange" style="left:382px; top:900px; width:880px; height:118px; background:#fffaf0; border-style:dashed;">
+  <div class="s-head"><span class="n">8</span>Transient state · outside the store <span class="extra">· gestures in progress: Escape cancels, nothing is dispatched before the release</span></div>
+</div>
+<div class="abs" style="left:398px; top:944px; width:850px;">
+  <ul class="tr">
+    <li><b>CalendarView</b> · <code>useState</code> gesture: move, duplicate, resize, rubber-band (live preview), pan</li>
+    <li><b>PaletteDragProvider</b> · React context: food or meal dragged from the catalogue, drop target</li>
+    <li><b>portionPreview.ts</b> · <code>useSyncExternalStore</code>: portion dragged in SelectionPanel, read by CalendarView (live size, projected totals)</li>
+    <li><b>catalogSearch.ts</b> · loading progress of the catalogue (read by CatalogTile and StatusBar)</li>
+  </ul>
+</div>
+
+<!-- Wires -->
+<svg class="wires" width="1300" height="1070">
+  <defs>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6560"/></marker>
+    <marker id="agg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6b4f"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c98a2b"/></marker>
+  </defs>
+  <g fill="none" stroke="#5b6560" stroke-width="1.3">
+    <!-- section 1 -->
+    <path d="M184 218 V238" marker-end="url(#ag)"/>
+    <path d="M184 326 C184 336 117 332 117 342" marker-end="url(#ag)"/>
+    <path d="M184 326 C184 336 248 332 248 342" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+    <!-- data.csv -> worker -->
+    <path d="M117 428 V456 H51 V538 H56" marker-end="url(#ag)"/>
+    <!-- worker internal -->
+    <path d="M184 566 V584" marker-end="url(#ag)"/>
+    <path d="M184 650 V670" marker-end="url(#ag)"/>
+    <!-- catalogSearch <-> worker -->
+    <path d="M396 176 C350 180 350 520 313 532" marker-end="url(#ag)"/>
+    <path d="M311 706 C360 690 362 210 394 196" marker-end="url(#ag)"/>
+    <!-- catalogSearch -> store -->
+    <path d="M670 216 V300" marker-end="url(#ag)"/>
+    <!-- store internal -->
+    <path d="M546 388 V404" marker-end="url(#ag)"/>
+    <path d="M546 462 V480" marker-end="url(#ag)"/>
+    <path d="M546 550 C546 560 466 558 466 568" marker-end="url(#ag)"/>
+    <path d="M546 550 C546 560 623 558 623 568" marker-end="url(#ag)"/>
+    <!-- CatalogTile -> catalogSearch -->
+    <path d="M866 458 C790 450 760 200 698 188" marker-end="url(#ag)"/>
+  </g>
+  <g fill="none" stroke="#5b6560" stroke-width="1.3" stroke-dasharray="5 4">
+    <path d="M396 345 C360 360 360 780 440 810" marker-end="url(#ag)"/>
+    <path d="M466 680 C466 760 620 750 630 810" marker-start="url(#ag)" marker-end="url(#ag)"/>
+  </g>
+  <!-- Flux loop -->
+  <g fill="none" stroke="#2f6b4f" stroke-width="2.6">
+    <path d="M1015 244 V218" marker-end="url(#agg)"/>
+    <path d="M782 176 C740 180 730 515 700 516" marker-end="url(#agg)"/>
+    <path d="M696 624 C760 630 740 838 780 840" marker-end="url(#agg)"/>
+    <path d="M1015 772 V716" marker-end="url(#agg)"/>
+  </g>
+  <!-- transient state: written by SelectionPanel, read by CalendarView -->
+  <g fill="none" stroke="#c98a2b" stroke-width="1.3" stroke-dasharray="3 3">
+    <path d="M1248 563 C1284 580 1284 880 1215 898" marker-end="url(#ao)"/>
+  </g>
+</svg>
+
+<!-- wire labels -->
+<div class="lbl" style="left:70px; top:449px;">fetch</div>
+<div class="lbl" style="left:326px; top:330px;">load, search</div>
+<div class="lbl" style="left:322px; top:432px;">results, foods</div>
+<div class="lbl c" style="left:640px; top:236px;">one catalog/chunkLoaded</div>
+<div class="lbl" style="left:326px; top:586px;">save / restore</div>
+<div class="lbl c" style="left:556px; top:742px;">import / export<br />(workspace/loaded)</div>
+<div class="lbl c" style="left:1015px; top:224px;">user gestures</div>
+<div class="lbl" style="left:700px; top:282px;">dispatch(action)</div>
+<div class="lbl" style="left:724px; top:206px;">searchCatalog</div>
+<div class="lbl" style="left:700px; top:700px;">state (all slices)</div>
+<div class="lbl c" style="left:1015px; top:736px;">useAppStore(selector) · re-render only on change</div>
+<div class="lbl" style="left:1186px; top:870px; color:#9a6a12;">portionPreview</div>
+
+<div class="legend">
+  <span><svg width="44" height="6"><path d="M0 3 H44" stroke="#2f6b4f" stroke-width="2.6"/></svg>Flux loop: gesture → action → reducers → selectors → views</span>
+  <span><svg width="44" height="6"><path d="M0 3 H44" stroke="#5b6560" stroke-width="1.3"/></svg>data flow</span>
+  <span><svg width="44" height="6"><path d="M0 3 H44" stroke="#5b6560" stroke-width="1.3" stroke-dasharray="5 4"/></svg>save / export</span>
+  <span><svg width="44" height="6"><path d="M0 3 H44" stroke="#c98a2b" stroke-width="1.3" stroke-dasharray="3 3"/></svg>transient state (not in the store)</span>
+</div>
+
+</body>
+</html>

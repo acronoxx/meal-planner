@@ -14,6 +14,8 @@ Authors: Alexis (data and store) and Nathan (interface).
 - **Weekly calendar**: drag foods or meals onto a time slot, move, duplicate,
   resize portions, copy and paste, select several entries.
 - **Meals**: group foods into a named meal with an icon and a colour, reuse it.
+- **Selection panel**: total of the selected entries against the daily goals,
+  and a slider per food to adjust its portion, the calendar following live.
 - **Goals**: daily targets per nutrient, entered by hand or computed from a
   body profile (Mifflin–St Jeor equation); days over a limit are highlighted.
 - **Summary** of a day, a week, a month or a year.
@@ -23,8 +25,20 @@ Authors: Alexis (data and store) and Nathan (interface).
 ## Using the app
 
 The calendar takes the full width. The toolbar holds undo/redo and zoom on the
-left, week navigation in the middle, and Summary, Goals, History, Help and
-import/export on the right. The catalogue is a collapsible palette.
+left, week navigation in the middle, and Summary, Goals, Selection, History,
+Help and import/export on the right. The catalogue is a collapsible palette.
+Selection, History and Help open as a side panel on the right, one at a time.
+
+The two secondary views are linked to the calendar:
+
+- **Catalogue**: hovering a food or a meal highlights the entries that contain
+  it; the foods and meals of the selected entries are highlighted in the list.
+- **Selection panel** (S key or toolbar button, with the number of selected
+  entries): total of the selection against the daily goals, then each selected
+  entry with its foods. Hovering an entry here highlights it in the calendar,
+  and the other way round. Dragging the slider of a food changes its portion
+  (5 g steps): the entry grows or shrinks in the calendar and the day totals
+  follow during the drag; Escape cancels.
 
 Each entry is shown at its day (column) and time (row). Its size is
 proportional to its energy (kcal), and its colour is the meal's colour, or the
@@ -41,6 +55,7 @@ meal names from 80 to 150 %, and time and kcal from 150 %.
 | Press and drag an entry | move it (or the whole selection if it is part of it) |
 | Alt + drag | duplicate instead of moving |
 | Drag the round handle of an entry | change the portion (5 g steps) |
+| Drag a portion slider in the selection panel | change the quantity of that food (5 g steps) |
 | Drag on empty space | rubber-band selection (Shift adds, Ctrl inverts, Alt removes) |
 | Drag a food or meal from the catalogue | add it at that day and time (or into the entry under the pointer) |
 | Drag entries onto "Meals" | create a meal from their foods |
@@ -64,6 +79,7 @@ mouse button is released.
 | Ctrl A | select the whole week |
 | Arrows (Shift: 1 h) | move the selection |
 | N | add a note to the day |
+| S | selection panel |
 | + / − / 0 | zoom in / out / reset |
 | / | search the catalogue |
 | ? | help panel (the same list, inside the app) |
@@ -127,8 +143,9 @@ src/
     catalog/             virtualised catalogue + meal library
     dnd/                 drag from the catalogue to the calendar
     details/ goals/ meals/ notes/ summary/   pop-ups
+    selection/           selection panel (side panel) + portionPreview.ts
     help/ history/       side panels
-    nutrients/           7 days x 8 nutrients map (kept, not displayed yet)
+    nutrients/           7 days x 8 nutrients map (kept, not displayed)
   App.tsx                catalogue loading and global shortcuts
   styles.css             all the styles
 prototypes/              earlier prototypes (not part of the app); the
@@ -147,6 +164,15 @@ prototypes/              earlier prototypes (not part of the app); the
 - **Catalogue in a Web Worker**: parsing the CSV, building the search index and
   running the searches happen off the main thread, so the interface never
   freezes even with the full catalogue.
+- **Transient state outside the store**: a gesture in progress (move, resize,
+  rubber-band, drag from the catalogue, portion slider) lives in local state,
+  never in the store, so it does not create undo steps. Only one action is
+  dispatched on release, and Escape cancels without dispatching anything. The
+  portion dragged in the selection panel is shared with the calendar through
+  `views/selection/portionPreview.ts`, read with `useSyncExternalStore`.
+
+The architecture diagram is in `docs/architecture_diagram.pdf` (its source is
+`docs/architecture_diagram.html`: open it in a browser and print it to PDF).
 
 ## Data and licences
 
