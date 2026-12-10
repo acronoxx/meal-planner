@@ -29,4 +29,10 @@ en.openfoodfacts.org.products.csv
 # Raw Open Food Facts export (14 GB, input of utils/simplify_data.py)
 /data/
 __pycache__/
-_to_delete
+# Next.js build cache (left by the Figma Make prototypes)
+.next/
+
+# Prototype v7: archive and copies of the data (it uses the root public/ folder)
+/prototypes/meal-planner-v7/src.zip
+/prototypes/meal-planner-v7/data/
+/prototypes/meal-planner-v7/public/data/

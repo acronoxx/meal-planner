@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // prototypes/: earlier prototypes, not part of the app (and their build caches)
+  globalIgnores(['dist', 'prototypes']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

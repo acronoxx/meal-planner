@@ -32,7 +32,8 @@ export function mealsReducer(
 
     case "meals/deleted": {
       if (!Object.hasOwn(state, action.payload.id)) return state;
-      const { [action.payload.id]: _removed, ...rest } = state;
+      const rest = { ...state }; // copy, then remove: the state stays immutable
+      delete rest[action.payload.id];
       return rest;
     }
 

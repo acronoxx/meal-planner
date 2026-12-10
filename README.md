@@ -20,6 +20,54 @@ Authors: Alexis (data and store) and Nathan (interface).
 - **Notes** attached to a day.
 - **Undo / redo**, automatic save in the browser, import and export as JSON.
 
+## Using the app
+
+The calendar takes the full width. The toolbar holds undo/redo and zoom on the
+left, week navigation in the middle, and Summary, Goals, History, Help and
+import/export on the right. The catalogue is a collapsible palette.
+
+Each entry is shown at its day (column) and time (row). Its size is
+proportional to its energy (kcal), and its colour is the meal's colour, or the
+food group's colour for a single food. Zoom is semantic: icons only below 80 %,
+meal names from 80 to 150 %, and time and kcal from 150 %.
+
+### Mouse gestures
+
+| Gesture | Effect |
+|---|---|
+| Click an entry | select it |
+| Double-click an entry | select it and open its details |
+| Shift + click / Ctrl (Cmd) + click | add to the selection / toggle it |
+| Press and drag an entry | move it (or the whole selection if it is part of it) |
+| Alt + drag | duplicate instead of moving |
+| Drag the round handle of an entry | change the portion (5 g steps) |
+| Drag on empty space | rubber-band selection (Shift adds, Ctrl inverts, Alt removes) |
+| Drag a food or meal from the catalogue | add it at that day and time (or into the entry under the pointer) |
+| Drag entries onto "Meals" | create a meal from their foods |
+| Click a day header or a daily total | summary of that day ("Week" at the bottom left: the week) |
+| Right-click | context menu (copy, paste, add a note...) |
+| Ctrl + wheel, middle button or Space + drag | zoom around the pointer, pan |
+
+Escape cancels the gesture in progress. Nothing reaches the store before the
+mouse button is released.
+
+### Keyboard shortcuts
+
+| Keys | Effect |
+|---|---|
+| Ctrl Z / Ctrl Shift Z (Ctrl Y) | undo / redo |
+| Delete | delete the selection |
+| Enter | details of the selection |
+| Ctrl C / X / V | copy / cut / paste |
+| Ctrl D | duplicate to the next day |
+| Ctrl G | create a meal from the selection |
+| Ctrl A | select the whole week |
+| Arrows (Shift: 1 h) | move the selection |
+| N | add a note to the day |
+| + / − / 0 | zoom in / out / reset |
+| / | search the catalogue |
+| ? | help panel (the same list, inside the app) |
+
 ## Getting started
 
 Requirements: Node.js (recent LTS) and npm. Python 3 only to regenerate the data.
@@ -71,9 +119,20 @@ src/
     selectors.ts         derived data (totals, entries per day...)
     actionCreators.ts    user gestures -> actions (ids, dates, quantities)
   services/              catalogue loading and search (Web Worker)
-  utils/                 dates, nutrition, goals, validation
-  components/, views/    interface
-prototypes/              earlier prototypes (not part of the app)
+  utils/                 dates, nutrition, goals, validation, colours, icons
+  components/            Tile, Modal, ContextMenu, FoodIcon, NutrientBars, Icon
+  views/
+    Layout.tsx, Toolbar.tsx, StatusBar.tsx
+    calendar/            main view and its gestures (CalendarView, EntryBlock, geometry)
+    catalog/             virtualised catalogue + meal library
+    dnd/                 drag from the catalogue to the calendar
+    details/ goals/ meals/ notes/ summary/   pop-ups
+    help/ history/       side panels
+    nutrients/           7 days x 8 nutrients map (kept, not displayed yet)
+  App.tsx                catalogue loading and global shortcuts
+  styles.css             all the styles
+prototypes/              earlier prototypes (not part of the app); the
+                         interface comes from prototype v7
 ```
 
 ## Architecture
