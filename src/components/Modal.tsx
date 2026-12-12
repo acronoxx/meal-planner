@@ -33,7 +33,10 @@ export function Modal({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      e.stopPropagation(); // does not clear the calendar selection
+      // Stacked pop-ups: only the one on top (last in the page) closes.
+      const open = document.querySelectorAll(".modal-backdrop");
+      if (!open[open.length - 1]?.contains(ref.current)) return;
+      e.stopImmediatePropagation(); // does not clear the calendar selection
       onCloseRef.current();
     };
 

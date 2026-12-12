@@ -72,7 +72,6 @@ export function Layout() {
       </div>
       {t.details && <DetailsModal />}
       {t.goals && <GoalsModal />}
-      {notesDay && <NotesModal key={notesDay} day={notesDay} />}
       {summary && (
         <SummaryModal
           key={`${summary.period}-${summary.day}`}
@@ -88,6 +87,8 @@ export function Layout() {
           fromIds={mealEditor.fromIds}
         />
       )}
+      {/* Last: the notes open on top of the other pop-ups (day bilan). */}
+      {notesDay && <NotesModal key={notesDay} day={notesDay} />}
     </PaletteDragProvider>
   );
 }
