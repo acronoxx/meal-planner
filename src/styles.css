@@ -599,6 +599,7 @@ body.dragging * {
 }
 .cal-day-head {
   position: relative;
+  container-type: inline-size;
   border: 0;
   border-right: 1px solid var(--line-2);
   background: transparent;
@@ -2331,6 +2332,14 @@ body.dragging * {
 }
 .badge-note:hover {
   background: #ffe9ad;
+}
+
+@container (max-width: 119px) {
+  .badge-note {
+    left: 3px;
+    gap: 1px;
+    padding: 0 2px;
+  }
 }
 .notes {
   display: grid;
