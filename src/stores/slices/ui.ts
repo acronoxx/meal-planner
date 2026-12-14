@@ -1,5 +1,3 @@
-// UI: search, zoom of the main view, displayed week, visible tiles, clipboard, pop-ups.
-
 import type { DayString, Entry, SummaryPeriod, TileName } from "../../types";
 import { mondayOf, today } from "../../utils/dates";
 
@@ -28,8 +26,7 @@ export const uiInitial: UiState = {
     help: false,
     history: false,
     goals: false,
-    nutrientMap: false,
-    selection: false, // side panel of the calendar selection
+    selection: false,
   },
   clipboard: [],
   inspectedFoodId: null,

@@ -1,7 +1,3 @@
-// Page layout: toolbar, palette (collapsible catalog panel, as in v5), primary
-// view (takes all the remaining width); pop-ups (details, goals, history, help,
-// bilan, meal editor); side panel on the right: selection, history or help.
-
 import { Icon } from "../components/Icon";
 import { useAppStore } from "../stores/store";
 import { CalendarView } from "./calendar/CalendarView";

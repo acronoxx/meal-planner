@@ -1,5 +1,3 @@
-// Side panel: discoverable list of gestures and keyboard shortcuts.
-
 import { Tile } from "../../components/Tile";
 
 const GESTURES: [string, string][] = [
@@ -33,6 +31,11 @@ const GESTURES: [string, string][] = [
   ],
   ["Clic droit", "menu contextuel"],
   [
+    "Clic droit sur un jour ou « Semaine »",
+    "répéter chaque semaine jusqu’à une date",
+  ],
+  ["Clic droit sur un repas archivé", "désarchiver le repas"],
+  [
     "Clic droit → « Ajouter une note »",
     "note sur un jour (pastille jaune dans l'en-tête)",
   ],
@@ -55,7 +58,7 @@ const SHORTCUTS: [string, string][] = [
 
 export function HelpPanel() {
   return (
-    <Tile tile="help" title="Aide" subtitle="Gestes et raccourcis">
+    <Tile tile="help" title="Aide" subtitle="Gestes, raccourcis et crédits">
       <h3>Gestes</h3>
       <dl className="help">
         {GESTURES.map(([k, v]) => (
@@ -76,6 +79,27 @@ export function HelpPanel() {
           </div>
         ))}
       </dl>
+      <h3>Crédits et licences</h3>
+      <p>
+        <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">
+          © Open Food Facts contributors
+        </a>
+        . Le fichier <code>data.csv</code> est une adaptation de cette base
+        de données, distribuée sous la même licence{" "}
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">
+          ODbL 1.0
+        </a>.
+      </p>
+      <p>
+        Icônes{" "}
+        <a href="https://openmoji.org" target="_blank" rel="noopener noreferrer">
+          OpenMoji
+        </a>{" "}
+        sous licence{" "}
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">
+          CC BY-SA 4.0
+        </a>.
+      </p>
     </Tile>
   );
 }

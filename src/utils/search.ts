@@ -1,5 +1,3 @@
-// Accent and case insensitive search.
-
 export function normalize(text: string): string {
   return text
     .toLocaleLowerCase("fr")

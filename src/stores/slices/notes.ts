@@ -26,7 +26,7 @@ export function notesReducer(
 
     case "notes/deleted": {
       if (!Object.hasOwn(state, action.payload.id)) return state;
-      const rest = { ...state }; // copy, then remove: the state stays immutable
+      const rest = { ...state };
       delete rest[action.payload.id];
       return rest;
     }

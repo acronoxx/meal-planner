@@ -1,5 +1,3 @@
-// OpenMoji icon of a food or meal, in a tinted disc. Falls back to the initial.
-
 import { memo } from "react";
 
 type Props = { image: string; name: string; color: string; size?: number };

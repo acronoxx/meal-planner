@@ -1,6 +1,4 @@
-// Palette: foods of the catalog (virtualised list, 200k+ items) and meal library.
-// The search text is in the store (ui.searchText) because the calendar uses it
-// too (search and highlight). Filters and scroll position are local state.
+// The calendar shares the search text for highlighting. Filters and scrolling stay local.
 
 import {
   memo,
@@ -25,6 +23,7 @@ import {
   catalogOrder,
   getProgress,
   searchCatalog,
+  startCatalog,
   subscribeProgress,
   type SearchResult,
 } from "../../services/catalogSearch";
@@ -38,8 +37,6 @@ import { usePaletteDrag } from "../dnd/paletteDragContext";
 const ROW_H = 54;
 const OVERSCAN = 6;
 
-// Content of the calendar selection, recomputed only when the selection or the
-// calendar changes (not on hover).
 function useSelectionContent() {
   const calendar = useAppStore((s) => s.calendar);
   const ids = useAppStore((s) => s.selection.ids);
@@ -52,13 +49,14 @@ export function CatalogTile() {
   const status = useAppStore((s) => s.catalog.status);
   const meals = useAppStore((s) => s.meals);
   const searchText = useAppStore((s) => s.ui.searchText);
-  const selectionSize = useAppStore((s) => s.selection.ids.length);
+  const selectionSize = useAppStore(
+    (s) => s.selection.ids.filter((id) => s.calendar[id]).length,
+  );
   const [tab, setTab] = useState<"foods" | "meals">("foods");
   const [group, setGroup] = useState<string | null>(null);
   const [result, setResult] = useState<SearchResult | null>(null);
 
-  // The search runs in the catalog worker: the main thread never scans the
-  // 200k foods. Answers that arrive after a newer query are ignored.
+  // Ignore late replies from previous searches.
   useEffect(() => {
     if (status !== "ready") return;
     let current = true;
@@ -157,7 +155,23 @@ export function CatalogTile() {
               </button>
             ))}
           </div>
-          {status !== "ready" || !result ? (
+          {status === "error" ? (
+            <div className="empty" role="alert">
+              <p>Impossible de charger le catalogue alimentaire.</p>
+              <button
+                className="btn"
+                onClick={() => {
+                  setResult(null);
+                  startCatalog(
+                    new URL("/data/data.csv", window.location.href).href,
+                    dispatch,
+                  );
+                }}
+              >
+                Réessayer
+              </button>
+            </div>
+          ) : status !== "ready" || !result ? (
             <div className="empty">
               <div className="spinner" />
               <p>Chargement du catalogue en arrière-plan…</p>
@@ -186,7 +200,7 @@ export function CatalogTile() {
   );
 }
 
-// Only the visible rows are rendered (virtualisation): fluid with 200k foods.
+// Virtualised food list
 function VirtualFoods({
   result,
   foods,
@@ -206,8 +220,7 @@ function VirtualFoods({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  // New search: back to the top. The state is reset during render (React's
-  // pattern for "reset state when a prop changes"), the DOM in an effect.
+  // Reset the row range during render, then sync the scroll position before paint.
   const [prevResult, setPrevResult] = useState(result);
   if (result !== prevResult) {
     setPrevResult(result);
@@ -278,7 +291,7 @@ const FoodRow = memo(function FoodRow({
           e,
           { kind: "food", id: food.id },
           { label: food.name, image: food.image, color },
-          () => showDetails(food.id), // a click (no drag): food details pop-up
+          () => showDetails(food.id),
         )
       }
       onPointerEnter={() =>
@@ -322,7 +335,7 @@ const FoodRow = memo(function FoodRow({
   );
 });
 
-// Meal library: named groups of foods. Drop zone for calendar entries.
+// Meal library
 function MealsList({
   meals,
   foods,
@@ -386,7 +399,6 @@ function MealCard({
       style={{ ["--c" as string]: meal.color }}
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest("button")) return;
-        // Drag: to the calendar. Click: edit the meal (name, colour, icon, foods).
         start(
           e,
           { kind: "meal", id: meal.id },

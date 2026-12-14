@@ -1,15 +1,9 @@
-/*
-Retrieves all the data in data.csv and store each food it contains in the app.
-*/
-
 import Papa from "papaparse";
 import type { CatalogAction } from "../stores/slices/catalog";
 import type { Food, Row } from "../types";
 
 const NUTRISCORES = ["a", "b", "c", "d", "e"] as const;
 const LIQUID_GROUPS = ["Beverages", "Alcoholic beverages"];
-
-// Main function
 
 export async function loadCatalog(
   url: string,
@@ -69,7 +63,6 @@ export function rowToFood(row: Row): Food | null {
     return null;
   }
 
-  // Nutri-Score : only a-e, otherwise null
   const ns = row["nutriscore"]?.trim().toLowerCase();
   const nutriscore = NUTRISCORES.find((g) => g === ns) ?? null;
 
@@ -106,7 +99,7 @@ function parseCsv(url: string, onChunk: (rows: Row[]) => void): Promise<void> {
       worker: true,
       header: true,
       skipEmptyLines: true,
-      chunkSize: 1000 * 1000, // 1 Mo
+      chunkSize: 1000 * 1000,
       chunk: (results) => onChunk(results.data),
       complete: () => resolve(),
       error: (err: Error) => reject(err),

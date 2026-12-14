@@ -1,5 +1,3 @@
-// Equality on two objects
-
 export function shallowEqual<T extends object>(a: T, b: T): boolean {
   if (Object.is(a, b)) return true;
 

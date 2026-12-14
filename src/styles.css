@@ -1,5 +1,3 @@
-/* Meal Planner — prototype v6. Plain CSS, design tokens as variables. */
-
 :root {
   --bg: #f4f5f1;
   --panel: #ffffff;
@@ -838,6 +836,8 @@ body.dragging * {
 
 /* ---------- Context menu ---------- */
 .context-menu {
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
   position: fixed;
   z-index: 200;
   min-width: 230px;
@@ -1233,7 +1233,7 @@ body.dragging * {
   }
 }
 
-/* ---------- v6.1: toolbar like v5, catalog rail, pop-ups ---------- */
+/* Toolbar, catalog rail and modals */
 .toolbar .group.right {
   margin-left: auto;
   border-left: 0;
@@ -1553,8 +1553,7 @@ body.dragging * {
   line-height: 1.5;
 }
 
-/* ---------- v6.2 ---------- */
-/* Toolbar: left (undo, zoom) | centre (week) | right (pop-ups) */
+/* Toolbar layout */
 .toolbar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -1594,7 +1593,7 @@ body.dragging * {
   line-height: 1;
 }
 
-/* Workspace columns: catalog | calendar | tiles (rails of 52 px when closed) */
+/* Workspace columns */
 .workspace {
   grid-template-columns: 310px minmax(0, 1fr) 340px;
 }
@@ -1851,7 +1850,7 @@ body.dragging * {
   background: var(--accent-2);
 }
 
-/* Pop-ups without scrollbars: wide, in columns */
+/* Modal layouts */
 .modal {
   max-height: 94vh;
 }
@@ -2087,6 +2086,16 @@ body.dragging * {
   font-size: 13px;
   margin-top: 8px;
 }
+.repeat-options {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.repeat-count {
+  margin: 14px 0;
+  font-weight: 600;
+}
 .place-row {
   display: flex;
   align-items: center;
@@ -2094,6 +2103,7 @@ body.dragging * {
   flex-wrap: wrap;
 }
 .place-row select,
+.place-row input[type="date"],
 .place-row input[type="time"] {
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -2139,110 +2149,10 @@ body.dragging * {
   text-overflow: ellipsis;
 }
 
-/* Nutrient map */
-.nmap {
-  display: grid;
-  gap: 3px;
-  align-items: center;
-}
-.nmap-row {
-  display: contents;
-}
-.nmap-label {
-  font-size: 11.5px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.nmap-day {
-  border: 0;
-  background: transparent;
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding: 2px 0;
-  border-radius: 6px;
-}
-.nmap-day.today {
-  color: var(--accent);
-}
-.nmap-day.hl,
-.nmap-day:hover {
-  background: var(--accent-2);
-  color: var(--accent);
-}
-.nmap-day.sel {
-  box-shadow: inset 0 -2px 0 var(--accent);
-}
-.nmap-cell {
-  height: 26px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--panel-2);
-  font-size: 9.5px;
-  font-weight: 700;
-  color: rgb(0 0 0 / 55%);
-  padding: 0;
-  font-variant-numeric: tabular-nums;
-}
-.nmap-cell.over {
-  color: #fff;
-}
-.nmap-cell.hl {
-  outline: 2px solid #f2b84b;
-  outline-offset: -1px;
-}
-.nmap-cell.sel {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-.nmap-cell:hover {
-  filter: brightness(0.95);
-}
-.nmap-goal-head {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--muted);
-  text-align: center;
-  text-transform: uppercase;
-}
-.nmap-goal {
-  height: 26px;
-  border: 1px dashed var(--line);
-  border-radius: 6px;
-  background: var(--panel);
-  font-size: 11px;
-  font-weight: 700;
-  cursor: ew-resize;
-  touch-action: none;
-  padding: 0;
-  font-variant-numeric: tabular-nums;
-}
-.nmap-goal:hover,
-.nmap-goal.dragging {
-  border-color: var(--danger);
-  color: var(--danger);
-  background: var(--danger-2);
-}
-.nmap-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  font-size: 11px;
-  margin-top: 10px;
-}
-.nmap-legend i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  margin-right: 3px;
-  vertical-align: -1px;
-}
-
-/* v6.3: crisp and stable calendar */
+/* Calendar scroll and transitions */
 .cal-scroll {
   scrollbar-gutter: stable;
-} /* the scrollbar never changes the width */
+}
 .entry,
 .entry:hover,
 .entry.hovered {
@@ -2258,7 +2168,7 @@ body.dragging * {
   background: rgb(31 42 36 / 32%);
 }
 
-/* v6.4: no secondary column, the calendar takes the space */
+/* Workspace without a side panel */
 .workspace {
   grid-template-columns: 310px minmax(0, 1fr);
 }
@@ -2274,7 +2184,7 @@ body.dragging * {
   }
 }
 
-/* v6.5: side panel (help or history) */
+/* Workspace with a side panel */
 .workspace.with-side {
   grid-template-columns: 310px minmax(0, 1fr) 320px;
 }
@@ -2395,14 +2305,14 @@ body.dragging * {
   white-space: pre-wrap;
 }
 
-/* Linking: foods and meals of the calendar selection, in the catalog */
+/* Catalog highlights */
 .food-row.linked,
 .meal-card.linked {
   background: var(--accent-2);
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-/* Selection panel (side panel, views/selection/SelectionPanel.tsx) */
+/* Selection panel */
 .icon-btn.with-count {
   position: relative;
 }
@@ -2500,7 +2410,7 @@ body.dragging * {
   padding: 0;
 }
 
-/* Portion slider (own pointer events) */
+/* Portion slider */
 .portion {
   position: relative;
   height: 22px;
@@ -2548,7 +2458,7 @@ body.dragging * {
   opacity: 1;
 }
 
-/* Side panels take the full height of the column (no gap under them) */
+/* Full-height side panels */
 .tiles > .tile {
   flex: 1 1 auto;
 }
@@ -2561,4 +2471,59 @@ body.dragging * {
 .tiles .tile-body > .empty {
   margin: auto 0;
   text-align: center;
+}
+/* Keep the calendar scrollable independently of the panels. */
+.app {
+  grid-template-columns: minmax(0, 1fr);
+}
+.modal-backdrop {
+  grid-template-columns: minmax(0, 1fr);
+}
+.modal-head {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1200px) {
+  .toolbar {
+    display: flex;
+    justify-content: space-around;
+    gap: 6px;
+  }
+  .toolbar-left,
+  .toolbar-center,
+  .toolbar-right,
+  .statusbar {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 4px;
+  }
+}
+@media (max-width: 900px) {
+  .workspace {
+    overflow-x: auto;
+  }
+  .workspace.with-side {
+    grid-template-columns: 260px minmax(min(88vw, 460px), 1fr) 280px;
+  }
+  .workspace.catalog-closed.with-side {
+    grid-template-columns: 52px minmax(min(88vw, 460px), 1fr) 280px;
+  }
+  .statusbar > .muted {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .workspace {
+    grid-template-columns: 260px minmax(88vw, 1fr);
+  }
+  .toolbar {
+    padding: 6px;
+  }
+  .toolbar .brand {
+    display: none;
+  }
+  .modal-head,
+  .modal-body {
+    padding-inline: 12px;
+  }
 }

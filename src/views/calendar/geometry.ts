@@ -1,14 +1,4 @@
-// Geometry of the week calendar, shared by rendering and hit-testing.
-//
-// Adaptive time scale: an hour without any entry (on the whole week) is
-// compressed; an hour with entries grows to show them all. Inside a cell
-// (day x hour) the entries are laid out left to right, sorted by time.
-//
-// Visual encoding of an entry:
-//   column = day, row = hour (exact time in the details),
-//   size = energy (kcal) -> resizing the chip changes the portion,
-//   colour = meal colour or PNNS group, icon = OpenMoji;
-//   a single food is drawn as its icon only, a meal / several foods as a pill.
+// Rendering and hit testing share one time scale. Busy hours expand across the whole week.
 
 import type { DayString, Entry, Food } from "../../types";
 import { snap, splitDate } from "../../utils/dates";

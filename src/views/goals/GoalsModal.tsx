@@ -1,5 +1,3 @@
-// Pop-up: body profile (from v5) and daily goals. "Calculer" fills the goals
-// with the Mifflin-St Jeor estimate; every goal can then be adjusted by hand.
 // Fields are committed on blur / change (one undo step per change).
 
 import { Icon } from "../../components/Icon";

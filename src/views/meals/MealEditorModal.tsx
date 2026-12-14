@@ -1,6 +1,3 @@
-// Pop-up: create or edit a meal (a named group of foods).
-// The foods can come from the selected calendar entries, be chosen with the
-// search, or both. Name, colour and icon (one of the app's OpenMoji) are free.
 // The draft is local state; the store is only updated by "Enregistrer".
 
 import { useEffect, useMemo, useState } from "react";
@@ -26,7 +23,6 @@ export function MealEditorModal({ mealId, fromIds }: Props) {
   const weekStart = useAppStore((s) => s.ui.weekStart);
   const existing = mealId ? meals[mealId] : undefined;
 
-  // Initial draft: the meal being edited, or the foods of the selected entries.
   const [draft, setDraft] = useState<MealDraft>(() => {
     if (existing)
       return {
@@ -61,13 +57,14 @@ export function MealEditorModal({ mealId, fromIds }: Props) {
   // Food search (runs in the catalog worker).
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<string[]>([]);
+  const status = useAppStore((s) => s.catalog.status);
   const tooShort = query.trim().length < 2;
-  const results = tooShort ? [] : found; // derived: no setState needed when the query is cleared
+  const results = tooShort || status !== "ready" ? [] : found;
   useEffect(() => {
-    if (tooShort) return;
+    if (tooShort || status !== "ready") return;
     let current = true;
     searchCatalog(query, null).then((r) => {
-      if (!current) return;
+      if (!current || !r) return;
       const order = catalogOrder();
       const n = Math.min(6, r.total);
       setFound(
@@ -80,7 +77,7 @@ export function MealEditorModal({ mealId, fromIds }: Props) {
     return () => {
       current = false;
     };
-  }, [query, tooShort]);
+  }, [query, tooShort, status]);
 
   const total = useMemo(
     () =>
@@ -138,7 +135,7 @@ export function MealEditorModal({ mealId, fromIds }: Props) {
               maxLength={80}
               placeholder="Nom du repas (ex. Petit-déj sportif)"
               onChange={(e) => set({ name: e.target.value })}
-              autoFocus
+              data-initial-focus
             />
           </div>
 
@@ -199,6 +196,12 @@ export function MealEditorModal({ mealId, fromIds }: Props) {
               placeholder="Ajouter un aliment du catalogue…"
             />
           </label>
+          {status === "error" && (
+            <p role="alert">
+              Recherche indisponible. Relancez le catalogue depuis le panneau
+              Aliments.
+            </p>
+          )}
           {results.length > 0 && (
             <div className="pick-results">
               {results.map((id) => {

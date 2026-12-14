@@ -1,6 +1,3 @@
-// Side panel: history of the manipulations (zundo temporal store).
-// Click a step to jump back (undo n) or forward (redo n) to that state.
-
 import { useStore } from "zustand";
 import { Tile } from "../../components/Tile";
 import { useAppStore } from "../../stores/store";
@@ -8,7 +5,6 @@ import type { Workspace } from "../../types";
 
 type Snapshot = Partial<Workspace>;
 
-// What changed between two consecutive states, in a few words.
 function describe(prev: Snapshot | undefined, next: Snapshot): string {
   if (!prev) return "État initial";
   const parts: string[] = [];

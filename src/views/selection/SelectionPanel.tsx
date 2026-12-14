@@ -1,16 +1,3 @@
-// Side panel (secondary view): the entries selected in the calendar, their
-// foods and portions, and the total of the selection against the daily goals.
-// Shown or hidden from the toolbar or with the S key (one side panel at a time,
-// like help and history).
-//
-// Linking:  follows the calendar selection; hovering an entry here highlights
-//           it in the calendar, and the entry hovered in the calendar (or the
-//           food hovered in the catalog) is highlighted here.
-// Direct manipulation: drag the portion slider of a food (own pointer events +
-//           pointer capture, snapped to 5 g). The entry grows or shrinks live
-//           in the calendar (transient state: portionPreview.ts); one store
-//           action on release (one undo step); Escape cancels.
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FoodIcon } from "../../components/FoodIcon";
 import { Icon } from "../../components/Icon";
@@ -240,7 +227,7 @@ function ItemRow({
   );
 }
 
-// Portion slider with our own pointer events: press on the track, drag, release.
+// Portion slider
 function PortionSlider({
   entryId,
   itemId,
@@ -276,7 +263,6 @@ function PortionSlider({
     if (id !== null && el?.hasPointerCapture(id)) el.releasePointerCapture(id);
   };
 
-  // Escape cancels the drag: nothing reaches the store.
   const dragging = frozen !== null;
   const stopRef = useRef(stop);
   useEffect(() => {

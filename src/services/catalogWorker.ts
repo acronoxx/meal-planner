@@ -1,15 +1,3 @@
-// Web worker: loads the catalog and answers the searches, so that the main
-// thread (React, gestures) never parses, normalises or scans 200k foods
-// which in our first attempts was VERY long and laggy.
-//
-//   main -> worker  { type: "load", url }            once
-//                   { type: "search", id, query, group }
-//   worker -> main  { type: "progress", parsed }          while parsing (no store update)
-//                   { type: "foods", foods }               batches, after parsing (no store update)
-//                   { type: "loaded", rejected, order }    then: ids sorted by name
-//                   { type: "result", id, indices, total, counts }  indices into `order`
-//                   { type: "error", message }
-
 import Papa from "papaparse";
 import type { Food, Row } from "../types";
 import { matches, normalize, tokens } from "../utils/search";
@@ -32,9 +20,6 @@ export type WorkerOut =
     }
   | { type: "error"; message: string };
 
-// All the foods are sent in ONE message: the reducer copies the `foods` record
-// at every chunkLoaded, so N chunks cost O(N x size) on the main thread
-// (measured: 11 batches = 2.4 s of freezes, growing with each batch).
 const PROGRESS_EVERY = 20_000;
 const RANK_LIMIT = 50_000; // above, results stay in alphabetical order
 
@@ -46,7 +31,7 @@ function post(m: WorkerOut, transfer: Transferable[] = []) {
 }
 
 // Search index, aligned arrays sorted by name.
-let order: string[] = []; // food ids
+let order: string[] = [];
 let keys: string[] = []; // normalised "name brand"
 let sortKeys: string[] = []; // keys without leading punctuation ('"Aceto…"' -> 'aceto…')
 let groups: (string | null)[] = [];
@@ -89,6 +74,7 @@ async function load(url: string) {
       },
     });
 
+    if (!foods.length) throw new Error("Catalogue vide ou invalide");
     raw.sort((a, b) =>
       a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : 0,
     );
@@ -99,8 +85,7 @@ async function load(url: string) {
     allCounts = {};
     for (const g of groups) if (g) allCounts[g] = (allCounts[g] ?? 0) + 1;
 
-    // Batches: deserialising 200k objects in one message freezes the main
-    // thread (~1 s); 20k at a time keeps each message short.
+    // Send small batches to avoid blocking the UI, then dispatch once to avoid copying the full catalog for each batch.
     for (let i = 0; i < foods.length; i += 20_000)
       post({ type: "foods", foods: foods.slice(i, i + 20_000) });
     post({ type: "loaded", rejected, order });
