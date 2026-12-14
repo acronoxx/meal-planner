@@ -80,7 +80,19 @@ export function CatalogTile() {
       title="Aliments & repas"
       subtitle={
         status === "ready"
-          ? `${fmt(catalogOrder().length)} aliments · Open Food Facts`
+          ? (
+            <>
+              {fmt(catalogOrder().length)} aliments ·{" "}
+              <a
+                href="https://world.openfoodfacts.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open Food Facts (nouvel onglet)"
+              >
+                Open Food Facts
+              </a>
+            </>
+          )
           : status === "error"
             ? "Erreur de chargement du catalogue"
             : `Chargement… ${fmt(loaded)} aliments`
