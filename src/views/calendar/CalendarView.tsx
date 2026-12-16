@@ -1,15 +1,4 @@
-// Primary view: the week calendar, with an adaptive time scale (empty hours are
-// compressed, hours with entries grow: see geometry.ts).
-//
-// Gestures (own pointer-event logic, transient state in `gesture`, local):
-//   click an entry ........ select it (Shift: add, Ctrl/Cmd: toggle)
-//   double click an entry . select it and open its details
-//   press + move .......... move it, or the whole selection (Alt: duplicate);
-//                           dropped on the meal library: opens the meal editor
-//   drag the round handle . resize the portion (snapped to 5 g)
-//   drag on empty space ... rubber-band selection (Shift add, Ctrl/Cmd invert, Alt subtract)
-//   middle button / Space + drag: pan;  Ctrl + wheel: zoom around the pointer
-// Escape cancels any gesture in progress: nothing reaches the store before the release.
+// Keep gestures local until release so Escape can cancel without adding an undo step.
 
 import {
   useCallback,
@@ -23,6 +12,7 @@ import { ContextMenu, type MenuItem } from "../../components/ContextMenu";
 import { Icon } from "../../components/Icon";
 import { isModalOpen } from "../../utils/dom";
 import {
+  archiveMeal,
   copyEntries,
   deleteEntries,
   duplicateEntries,
@@ -56,10 +46,8 @@ import { entryLook } from "../../utils/entryLook";
 import { add, EMPTY, entryNutrients, fmt } from "../../utils/nutrition";
 import { normalize, tokens } from "../../utils/search";
 import { usePaletteDrag } from "../dnd/paletteDragContext";
-import {
-  previewedEntry,
-  usePortionPreview,
-} from "../selection/portionPreview";
+import { previewedEntry, usePortionPreview } from "../selection/portionPreview";
+import { RepeatModal } from "./RepeatModal";
 import { EntryBlock, type Detail } from "./EntryBlock";
 import {
   chipSize,
@@ -98,13 +86,14 @@ type Gesture =
 type Menu = {
   x: number;
   y: number;
-  kind: "entry" | "slot";
+  kind: "entry" | "slot" | "day" | "week";
+  entryId?: string;
   day: DayString;
   minutes: number;
 };
 
 const THRESHOLD = 4;
-const DOUBLE_CLICK_MS = 400; // max delay between the two clicks of a double click
+const DOUBLE_CLICK_MS = 400;
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
 const bandModeOf = (e: {
@@ -125,7 +114,6 @@ const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement &&
   (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
 
-// Attaches window listeners for the duration of one gesture.
 function track(
   onMove: (e: PointerEvent) => void,
   onUp: (e: PointerEvent) => void,
@@ -174,7 +162,6 @@ export function CalendarView() {
   const selectedIds = useAppStore((s) => s.selection.ids);
   const hovered = useAppStore((s) => s.selection.hoveredElement);
   const { drag: paletteDrag } = usePaletteDrag();
-  // Portion being dragged in the selection panel (transient, outside the store).
   const portion = usePortionPreview();
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -182,6 +169,7 @@ export function CalendarView() {
   const [colW, setColW] = useState(140);
   const [viewH, setViewH] = useState(0); // height available for the 24 hours
   const [gesture, setGesture] = useState<Gesture | null>(null);
+  const [repeatDays, setRepeatDays] = useState<DayString[] | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const lastSlot = useRef<{ day: DayString; minutes: number } | null>(null);
   const spaceDown = useRef(false);
@@ -246,8 +234,7 @@ export function CalendarView() {
     const el = scrollRef.current;
     if (!el) return;
     // Integer sizes only: fractional pixels make icons and text blurry.
-    // offsetHeight includes the borders of the header and footer, so the 24
-    // hours fit exactly and no scrollbar appears and disappears in a loop.
+    // Include borders to avoid toggling the scrollbar on every resize.
     const ro = new ResizeObserver(() => {
       setColW(Math.max(92, Math.floor((el.clientWidth - GUTTER) / 7)));
       const head =
@@ -397,16 +384,13 @@ export function CalendarView() {
         setMealsZone(null);
         setGesture(null);
         if (!ids) {
-          // No movement: a click.
           if (mods.toggle)
             dispatch({ type: "selection/toggled", payload: { id } });
           else if (mods.shift)
             dispatch({ type: "selection/extended", payload: { ids: [id] } });
           else {
             dispatch({ type: "selection/replaced", payload: { ids: [id] } });
-            // Second click on the same entry soon after: a double click opens
-            // its details (detected here: the pointerdown's preventDefault and
-            // the re-render make the native dblclick unreliable).
+            // Calling preventDefault on pointerdown and re-rendering can suppress the native dblclick.
             const now = performance.now();
             const prev = lastClick.current;
             if (prev && prev.id === id && now - prev.time < DOUBLE_CLICK_MS) {
@@ -453,7 +437,7 @@ export function CalendarView() {
         const kcal = kcalFromSize(Math.max(18, s0 + d), zoom);
         let f = kcal0 > 0 ? kcal / kcal0 : 1;
         if (single !== null)
-          f = Math.max(5, snap(single * f, 5)) / single; // snap to 5 g
+          f = Math.max(5, snap(single * f, 5)) / single;
         else f = Math.max(0.05, snap(f, 0.05));
         factor = f;
         setGesture({ kind: "resize", id, factor: f });
@@ -647,6 +631,7 @@ export function CalendarView() {
       x: e.clientX,
       y: e.clientY,
       kind: "entry",
+      entryId: id,
       ...slotAt(e.clientX, e.clientY),
     });
   };
@@ -657,11 +642,48 @@ export function CalendarView() {
     lastSlot.current = slot;
     setMenu({ x: e.clientX, y: e.clientY, kind: "slot", ...slot });
   };
+  const onPeriodMenu = (e: React.MouseEvent, day?: DayString) => {
+    e.preventDefault();
+    setMenu({
+      x: e.clientX,
+      y: e.clientY,
+      kind: day ? "day" : "week",
+      day: day ?? weekStart,
+      minutes: 0,
+    });
+  };
   const menuItems = (m: Menu): MenuItem[] => {
     const ids = useAppStore.getState().selection.ids;
     const n = ids.length;
-    if (m.kind === "entry")
+    const repeatWeek = {
+      label: "Répéter la semaine…",
+      disabled: !days.some((day) => byDay[day]?.length),
+      onSelect: () => setRepeatDays(days),
+    };
+    if (m.kind === "week")
       return [
+        repeatWeek,
+        {
+          label: "Sélectionner la semaine",
+          shortcut: "Ctrl A",
+          onSelect: selectWeek,
+        },
+        {
+          label: "Bilan de la semaine",
+          onSelect: () => openSummary("week", weekStart),
+        },
+      ];
+    if (m.kind === "entry") {
+      const mealId = m.entryId && calendar[m.entryId]?.mealId;
+      return [
+        ...(mealId && meals[mealId]?.archived
+          ? [
+              {
+                label: "Désarchiver le repas",
+                onSelect: () => archiveMeal(mealId, false),
+              },
+            ]
+          : []),
         {
           label: "Voir le détail",
           shortcut: "Entrée",
@@ -701,13 +723,25 @@ export function CalendarView() {
           onSelect: () => deleteEntries(ids),
         },
       ];
-    return [
+    }
+    const items: MenuItem[] = [
       {
+        label: "Répéter la journée…",
+        disabled: !byDay[m.day]?.length,
+        onSelect: () => setRepeatDays([m.day]),
+      },
+      repeatWeek,
+      "separator",
+    ];
+    if (m.kind === "slot")
+      items.unshift({
         label: `Coller ici (${formatTime(m.minutes)})`,
         shortcut: "Ctrl V",
         disabled: clipboardSize === 0,
         onSelect: () => pasteAt(m.day, m.minutes),
-      },
+      });
+    return [
+      ...items,
       {
         label: "Ajouter une note pour ce jour",
         shortcut: "N",
@@ -826,7 +860,6 @@ export function CalendarView() {
       });
     }
     if (portion?.entryId === b.id) {
-      // Live size while a portion is dragged in the selection panel.
       const shown = previewedEntry(entry, portion);
       kcal = entryNutrients(shown, foods).kcal;
       const s = chipSize(kcal, zoom);
@@ -902,10 +935,11 @@ export function CalendarView() {
               <button
                 key={d}
                 className={`cal-day-head${d === todayDay ? " today" : ""}${d === hoveredDay ? " hovered" : ""}${over ? " over" : ""}`}
+                onContextMenu={(e) => onPeriodMenu(e, d)}
                 onClick={() => openSummary("day", d)}
                 onPointerEnter={() => hoverDay(d)}
                 onPointerLeave={() => hoverDay(null)}
-                title="Bilan du jour"
+                title="Bilan du jour · clic droit pour répéter"
               >
                 <span className="wd">{formatWeekday(d)}</span>
                 <span className="dn">{formatShort(d)}</span>
@@ -1042,7 +1076,8 @@ export function CalendarView() {
         >
           <button
             className="cal-foot-week"
-            title="Bilan de la semaine"
+            onContextMenu={(e) => onPeriodMenu(e)}
+            title="Bilan de la semaine · clic droit pour répéter"
             onClick={() => openSummary("week", weekStart)}
           >
             <span className="muted tiny">Semaine</span>
@@ -1057,10 +1092,11 @@ export function CalendarView() {
               <button
                 key={d}
                 className={`cal-foot-day${goal !== null && t.kcal > goal ? " over" : ""}${changed ? " projected" : ""}${d === hoveredDay ? " hovered" : ""}`}
+                onContextMenu={(e) => onPeriodMenu(e, d)}
                 onClick={() => openSummary("day", d)}
                 onPointerEnter={() => hoverDay(d)}
                 onPointerLeave={() => hoverDay(null)}
-                title="Bilan du jour"
+                title="Bilan du jour · clic droit pour répéter"
               >
                 <span className="row">
                   <strong>{fmt(t.kcal)}</strong>
@@ -1080,6 +1116,9 @@ export function CalendarView() {
         </div>
       </div>
 
+      {repeatDays && (
+        <RepeatModal days={repeatDays} onClose={() => setRepeatDays(null)} />
+      )}
       {menu && (
         <ContextMenu
           x={menu.x}

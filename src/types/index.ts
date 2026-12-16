@@ -99,7 +99,6 @@ export type TileName =
   | "help"
   | "history"
   | "goals"
-  | "nutrientMap"
   | "selection";
 
 export type Hovered =

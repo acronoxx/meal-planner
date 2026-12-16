@@ -1,5 +1,3 @@
-// Right-click menu. Closed by Escape, a click outside or after an action.
-
 import { useEffect, useRef } from "react";
 
 export type MenuItem =
@@ -35,9 +33,11 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
     };
   }, [onClose]);
 
-  // Keep the menu inside the window.
   const left = Math.min(x, window.innerWidth - 240);
-  const top = Math.min(y, window.innerHeight - items.length * 34 - 16);
+  const top = Math.max(
+    8,
+    Math.min(y, window.innerHeight - items.length * 34 - 16),
+  );
 
   return (
     <div

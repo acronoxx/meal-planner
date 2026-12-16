@@ -1,5 +1,3 @@
-// Action creators: build the payload of an action (ids, dates) from the state, then dispatch it.
-
 import type { DayString, Entry, MealItem, TileName } from "../types";
 import type { Action } from "./actions";
 import {
@@ -78,7 +76,6 @@ export function addMealAt(mealId: string, day: DayString, minutes: number) {
   dispatch({ type: "selection/replaced", payload: { ids: [entry.id] } });
 }
 
-// Dropping a food on an existing entry adds it to that entry.
 export function addFoodToEntry(entryId: string, foodId: string) {
   const entry = state().calendar[entryId];
   if (!entry) return;
@@ -209,10 +206,23 @@ export function updateMeal(
 }
 
 // Soft delete: the meal leaves the library, its entries stay in the calendar.
-export function archiveMeal(id: string) {
+export function archiveMeal(id: string, archived = true) {
   const meal = state().meals[id];
   if (meal)
-    dispatch({ type: "meals/updated", payload: { ...meal, archived: true } });
+    dispatch({ type: "meals/updated", payload: { ...meal, archived } });
+}
+
+// Commit the entire series in one undo step. Keep the original quantities.
+export function repeatEntries(entries: Entry[]) {
+  if (!entries.length) return;
+  dispatch({
+    type: "calendar/created",
+    payload: entries.map((entry) => ({
+      ...entry,
+      id: uid(),
+      items: entry.items.map((item) => ({ ...item, id: uid() })),
+    })),
+  });
 }
 
 // Selection helpers
@@ -316,13 +326,12 @@ export function saveMeal(
     };
   }
   if (newEntry) actions.push({ type: "calendar/created", payload: [newEntry] });
-  dispatchAll(actions); // one undo step for the whole operation
+  dispatchAll(actions);
   if (newEntry)
     dispatch({ type: "selection/replaced", payload: { ids: [newEntry.id] } });
   return mealId;
 }
 
-// Side panel (right): help or history, one at a time.
 // Side panels on the right: one at a time.
 const SIDE_PANELS = ["help", "history", "selection"] as const;
 export function toggleSidePanel(tile: (typeof SIDE_PANELS)[number]) {

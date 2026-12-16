@@ -3,6 +3,7 @@ import { startCatalog } from "./services/catalogSearch";
 import { toggleSidePanel } from "./stores/actionCreators";
 import { useAppStore } from "./stores/store";
 import { Layout } from "./views/Layout";
+import { isModalOpen } from "./utils/dom";
 import "./styles.css";
 
 const isTyping = (t: EventTarget | null) =>
@@ -12,7 +13,6 @@ const isTyping = (t: EventTarget | null) =>
 function App() {
   const dispatch = useAppStore((s) => s.dispatch);
 
-  // Catalog loaded once by the catalog worker (parsing, index and search off the main thread).
   useEffect(() => {
     if (useAppStore.getState().catalog.status !== "idle") return;
     startCatalog(
@@ -24,6 +24,7 @@ function App() {
   // Global shortcuts: undo / redo, help, search.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (isModalOpen()) return;
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
       if (mod && k === "z") {

@@ -1,7 +1,3 @@
-// Selectors: derived data read by the views. Pure functions of the state, so
-// they can be memoised in the components (useMemo) or tested alone.
-// They always ignore ids that no longer exist
-
 import type { CalendarState } from "./slices/calendar";
 import type { DayString, Entry, Food, Meal, Note, Nutrients } from "../types";
 import { add, EMPTY, entryNutrients } from "../utils/nutrition";
@@ -24,7 +20,6 @@ export function entriesByDay(
   return out;
 }
 
-// Nutrient totals per day, for every day that has entries.
 export function totalsByDay(
   calendar: CalendarState,
   foods: Record<string, Food>,
@@ -51,7 +46,6 @@ export function sumTotals(
   return days.reduce((acc, d) => add(acc, dayTotal(totals, d)), EMPTY);
 }
 
-// Selected entries that still exist.
 export function selectedEntries(
   calendar: CalendarState,
   ids: string[],
@@ -75,7 +69,6 @@ export function activeMeals(meals: Record<string, Meal>): Meal[] {
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
 }
 
-// Does an entry contain a food? (linking: hovered food -> entries)
 export function entryHasFood(entry: Entry, foodId: string): boolean {
   return entry.items.some((it) => it.foodId === foodId);
 }

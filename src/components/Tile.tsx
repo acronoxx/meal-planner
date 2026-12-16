@@ -1,12 +1,10 @@
-// Frame shared by every secondary view: title, optional actions, close button.
-
 import type { ReactNode } from "react";
 import type { TileName } from "../types";
 import { useAppStore } from "../stores/store";
 import { Icon, type IconName } from "./Icon";
 
 type Props = {
-  closeIcon?: IconName; // default: x
+  closeIcon?: IconName;
   tile: TileName;
   title: string;
   subtitle?: ReactNode;

@@ -1,5 +1,3 @@
-// Nutrition helpers: totals of items, entries, days.
-
 import type {
   Entry,
   Food,
@@ -78,7 +76,6 @@ export function entryNutrients(
 // Protein and fiber are minimums to reach: going above is fine.
 export const MINIMUMS: readonly NutrientKey[] = ["protein", "fiber"];
 
-// Nutrients whose total is above the target (null target = no limit; minimums never count).
 export function overTargets(total: Nutrients, goals: Goals): NutrientKey[] {
   return (Object.keys(goals) as NutrientKey[]).filter((k) => {
     const g = goals[k];

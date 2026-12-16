@@ -1,9 +1,4 @@
-// Validation of a workspace coming from outside the app (localStorage, imported
-// JSON file). Anything can be in there: never trust it, rebuild a clean copy.
-//
-// Tolerant: an invalid entry, meal or note is dropped (and counted), numbers
-// are clamped, an invalid goal falls back to its default. Only a file that is
-// not a workspace at all is refused.
+// Import and restore share the same rules: skip invalid records and keep the rest.
 
 import { goalsInitial } from "../stores/slices/goals";
 import { profileInitial } from "../stores/slices/profile";
@@ -18,11 +13,20 @@ import type {
 } from "../types";
 
 export const MAX_QTY = 10_000; // g or mL in one item
-const MAX_RECORDS = 50_000;
+export const MAX_RECORDS = 50_000;
 const MAX_ITEMS = 200; // foods in one entry / meal
 const DATE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const IMAGE_RE = /^\/openmoji\/[0-9A-Fa-f-]+\.svg$|^$/; // only our local icons
+
+// Compare canonical UTC fields to reject normalised dates without local DST shifts.
+function validDate(value: string): boolean {
+  if (!DATE_RE.test(value)) return false;
+  const date = new Date(value + "Z");
+  return (
+    Number.isFinite(date.getTime()) && date.toISOString() === value + ".000Z"
+  );
+}
 
 function isObj(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -59,7 +63,7 @@ function items(v: unknown): MealItem[] | null {
 }
 
 function entry(v: unknown): Entry | null {
-  if (!isObj(v) || !isStr(v.id) || !isStr(v.date) || !DATE_RE.test(v.date))
+  if (!isObj(v) || !isStr(v.id) || !isStr(v.date) || !validDate(v.date))
     return null;
   const its = items(v.items);
   if (!its) return null;
@@ -96,7 +100,7 @@ function note(v: unknown): Note | null {
     !isObj(v) ||
     !isStr(v.id) ||
     !isStr(v.date) ||
-    !DATE_RE.test(v.date) ||
+    !validDate(v.date) ||
     typeof v.content !== "string"
   )
     return null;
@@ -137,7 +141,6 @@ function profile(v: unknown): Profile {
   };
 }
 
-// Rebuilds a record, dropping the invalid values. `ignored` counts them.
 function record<T extends { id: string }>(
   v: unknown,
   parse: (x: unknown) => T | null,
@@ -155,8 +158,6 @@ function record<T extends { id: string }>(
 
 export type ParsedWorkspace = { workspace: Workspace; ignored: number };
 
-// Returns a clean workspace (and how many invalid items were dropped), or null
-// if the value is not a workspace at all.
 export function parseWorkspace(v: unknown): ParsedWorkspace | null {
   if (!isObj(v) || (!("calendar" in v) && !("meals" in v) && !("goals" in v)))
     return null;

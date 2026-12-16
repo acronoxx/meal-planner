@@ -1,6 +1,4 @@
-// Pop-up: notes (annotations) of one day. Opened by the note badge of a day,
-// the context menu ("Ajouter une note") or the N key. Each note is committed
-// on blur (one undo step per change); an emptied note is deleted.
+// Commit on blur for a single undo step. Clearing a note deletes it.
 
 import { useMemo, useState } from "react";
 import { Icon } from "../../components/Icon";
@@ -52,7 +50,7 @@ export function NotesModal({ day }: { day: DayString }) {
         ))}
         <div className="note new">
           <textarea
-            autoFocus
+            data-initial-focus
             value={draft}
             maxLength={2000}
             rows={3}

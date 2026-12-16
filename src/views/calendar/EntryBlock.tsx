@@ -1,7 +1,3 @@
-// One entry of the calendar: a single food is drawn as its icon only (chip), a
-// meal or several foods as a pill with a name. Presentational and memoised:
-// it only re-renders when its own props change.
-
 import { memo } from "react";
 import type { EntryLook } from "../../utils/entryLook";
 import { fmt } from "../../utils/nutrition";
@@ -19,7 +15,7 @@ type Props = {
   look: EntryLook;
   kcal: number;
   time: string;
-  lines: string[]; // "Banane · 120 g"
+  lines: string[];
   detail: Detail;
   selected: boolean;
   preview: boolean; // would be selected by the rubber band in progress

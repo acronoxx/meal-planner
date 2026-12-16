@@ -1,6 +1,4 @@
-// Context of the drag from the palette to the calendar (provider: PaletteDrag.tsx).
-// Kept apart from the provider so that PaletteDrag.tsx only exports components
-// (needed by React Fast Refresh).
+// Keep the context separate so the provider module supports Fast Refresh.
 
 import { createContext, useContext } from "react";
 import type { DayString } from "../../types";

@@ -1,5 +1,3 @@
-// Colours of the visual encoding (PNNS group of a food, palette of meals).
-
 export const GROUP_COLORS: Record<string, string> = {
   "Fruits and vegetables": "#3f9a5b",
   "Cereals and potatoes": "#c98a2b",

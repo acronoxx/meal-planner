@@ -1,11 +1,7 @@
-// Drag from the palette (catalog: foods and meals) to the calendar.
-// Own pointer-event logic: the gesture in progress is transient state, kept in
-// this provider (React state), never in the store. Only the drop is dispatched.
-//
+// Only the final drop updates the store.
 // Drop zones are found under the pointer with document.elementFromPoint:
 //   [data-entry-id]  -> add the food to this entry
 //   [data-day]       -> new entry at this day and time (snapped to 15 min)
-// Escape cancels the drag.
 
 import {
   useCallback,
@@ -30,7 +26,6 @@ import {
 
 const THRESHOLD = 4; // px before a press becomes a drag
 
-// Finds the drop target under the pointer.
 function findTarget(
   x: number,
   y: number,
@@ -75,7 +70,7 @@ export function PaletteDragProvider({ children }: { children: ReactNode }) {
     };
     const up = () => {
       stop();
-      if (!current) return onClick?.(); // no movement: it was a click
+      if (!current) return onClick?.();
       const t = current.target;
       if (t?.kind === "slot") {
         if (payload.kind === "food") addFoodAt(payload.id, t.day, t.minutes);
@@ -85,7 +80,7 @@ export function PaletteDragProvider({ children }: { children: ReactNode }) {
       }
     };
     const key = (ev: KeyboardEvent) => {
-      if (ev.key === "Escape") stop(); // cancel: nothing is dispatched
+      if (ev.key === "Escape") stop();
     };
     const stop = () => {
       window.removeEventListener("pointermove", move);

@@ -1,11 +1,9 @@
-// Selection: selected entries and hovered element (for linking between views).
-
 import type { Hovered } from "../../types";
 import type { CalendarAction } from "./calendar";
 import type { MealsAction } from "./meals";
 
 export type SelectionState = {
-  ids: string[]; // ids of the selected calendar entries
+  ids: string[];
   hoveredElement: Hovered;
 };
 
@@ -27,7 +25,7 @@ export function selectionReducer(
 ): SelectionState {
   switch (action.type) {
     case "selection/replaced": {
-      const ids = [...new Set(action.payload.ids)]; // no duplicates
+      const ids = [...new Set(action.payload.ids)];
       if (sameIds(state.ids, ids)) return state;
       return { ...state, ids };
     }
@@ -65,9 +63,6 @@ export function selectionReducer(
     }
 
     case "meals/deleted": {
-      // The entries removed with this meal are not known here (they live in the
-      // calendar slice): they are removed from the selection by pruneSelection,
-      // called in the rootReducer. Here we only forget the hovered meal.
       return forget(state, new Set([action.payload.id]), "meal");
     }
 
@@ -78,7 +73,6 @@ export function selectionReducer(
 }
 
 // Keeps only the selected ids that still exist (e.g. after entries were deleted).
-// Called by the rootReducer when the calendar changes.
 export function pruneSelection(
   state: SelectionState,
   existingIds: Record<string, unknown>,

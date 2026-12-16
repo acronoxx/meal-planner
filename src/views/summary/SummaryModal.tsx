@@ -1,5 +1,3 @@
-// Pop-up "Bilan" (from v5): energy against the target, distribution over the
-// period, nutrients and a suggestion, for a day, a week, a month or a year.
 // The period shown is local state of the pop-up (it does not move the calendar).
 
 import { useMemo, useState } from "react";
@@ -157,7 +155,7 @@ export function SummaryModal({ initialPeriod, initialDay, onClose }: Props) {
     [calendar, days],
   );
 
-  // Suggestion (same rules as v5).
+  // Suggestion.
   const proteinGap =
     target.protein !== null ? target.protein - total.protein : 0;
   const sugarHeavy = useMemo(() => {

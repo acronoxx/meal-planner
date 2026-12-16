@@ -1,6 +1,3 @@
-// Main-thread side of the catalog worker: starts the loading (results go to the
-// store through dispatch, like catalogLoader) and runs the searches.
-
 import type { CatalogAction } from "../stores/slices/catalog";
 import type { Food } from "../types";
 import type { WorkerIn, WorkerOut } from "./catalogWorker";
@@ -17,10 +14,15 @@ let parsed = 0; // loading progress: transient, kept here (not in the store)
 const progressListeners = new Set<() => void>();
 let order: string[] = [];
 let nextId = 0;
-const pending = new Map<number, (r: SearchResult) => void>();
+const pending = new Map<number, (r: SearchResult | null) => void>();
+let failSearch: ((message: string) => void) | null = null;
 
 function send(m: WorkerIn) {
-  worker!.postMessage(m);
+  try {
+    worker!.postMessage(m);
+  } catch (error) {
+    failSearch?.(String(error));
+  }
 }
 
 export function startCatalog(
@@ -29,10 +31,45 @@ export function startCatalog(
 ) {
   if (worker) return; // StrictMode runs effects twice in dev
   dispatch({ type: "catalog/loadStarted" });
-  worker = new Worker(new URL("./catalogWorker.ts", import.meta.url), {
-    type: "module",
-  });
-  worker.onmessage = (e: MessageEvent<WorkerOut>) => {
+  parsed = 0;
+  progressListeners.forEach((l) => l());
+  let active: Worker;
+  try {
+    active = new Worker(new URL("./catalogWorker.ts", import.meta.url), {
+      type: "module",
+    });
+  } catch (error) {
+    dispatch({
+      type: "catalog/loadFailed",
+      payload: { message: String(error) },
+    });
+    return;
+  }
+  worker = active;
+  const timeout = window.setTimeout(
+    () => fail("Délai de chargement dépassé"),
+    120_000,
+  );
+  function fail(message: string) {
+    if (worker !== active) return;
+    window.clearTimeout(timeout);
+    active.terminate();
+    worker = null;
+    failSearch = null;
+    received = [];
+    order = [];
+    for (const finish of pending.values()) finish(null);
+    pending.clear();
+    dispatch({ type: "catalog/loadFailed", payload: { message } });
+  }
+  failSearch = fail;
+  active.onerror = (e) => {
+    e.preventDefault();
+    fail(e.message || "Erreur du Worker");
+  };
+  active.onmessageerror = () => fail("Réponse du catalogue illisible");
+  active.onmessage = (e: MessageEvent<WorkerOut>) => {
+    if (worker !== active) return;
     const m = e.data;
     switch (m.type) {
       case "progress":
@@ -43,10 +80,10 @@ export function startCatalog(
         for (const f of m.foods) received.push(f); // no concat: no copy per batch
         break;
       case "loaded": {
+        window.clearTimeout(timeout);
         order = m.order;
         const foods = received;
         received = [];
-        // One single store update with all the foods (see catalogWorker).
         dispatch({
           type: "catalog/chunkLoaded",
           payload: { foods, rejected: m.rejected },
@@ -66,10 +103,7 @@ export function startCatalog(
         pending.delete(m.id);
         break;
       case "error":
-        dispatch({
-          type: "catalog/loadFailed",
-          payload: { message: m.message },
-        });
+        fail(m.message);
         break;
     }
   };
@@ -84,10 +118,19 @@ export function catalogOrder(): string[] {
 export function searchCatalog(
   query: string,
   group: string | null,
-): Promise<SearchResult> {
+): Promise<SearchResult | null> {
+  const fail = failSearch;
+  if (!fail || !order.length) return Promise.resolve(null);
   const id = nextId++;
   return new Promise((resolve) => {
-    pending.set(id, resolve);
+    const timeout = window.setTimeout(
+      () => fail("Délai de recherche dépassé"),
+      30_000,
+    );
+    pending.set(id, (result) => {
+      window.clearTimeout(timeout);
+      resolve(result);
+    });
     send({ type: "search", id, query, group });
   });
 }

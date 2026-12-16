@@ -1,4 +1,3 @@
-// OpenMoji icons available in the app (public/openmoji), for the meal editor.
 // [file, english name]. Icons: OpenMoji, CC BY-SA 4.0 (https://openmoji.org).
 
 export const ICONS: readonly [string, string][] = [

@@ -1,5 +1,3 @@
-// Small set of stroke icons (24x24 grid), to avoid an icon library.
-
 const PATHS = {
   undo: "M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11",
   redo: "m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13",

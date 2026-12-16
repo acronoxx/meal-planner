@@ -1,5 +1,3 @@
-// Dates utils
-
 import type { DateString, DayString } from "../types";
 
 // Helpers
@@ -31,7 +29,6 @@ export function addDays(day: DayString, n: number): DayString {
   return toDay(date);
 }
 
-// Monday of the week containing `day`.
 export function mondayOf(day: DayString): DayString {
   const date = parseDay(day);
   return addDays(day, -((date.getDay() + 6) % 7));

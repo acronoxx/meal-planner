@@ -1,8 +1,6 @@
-// Daily goals computed from the body profile (with the Mifflin-St Jeor
-// equation).
+// Daily energy estimate: Mifflin-St Jeor.
 // Macros: protein in g/kg, fat 35 % of energy, carbs = the rest;
-// limits: saturated fat and sugars 10 % of energy, fiber 30 g, sodium 2 g 
-// (WHO: World Health Organization)
+// limits: saturated fat and sugars 10 % of energy, fiber 30 g, sodium 2 g
 
 import type { Nutrients, Profile } from "../types";
 
@@ -22,7 +20,7 @@ export function activityFactor(sportHours: number): number {
   return 1.9;
 }
 
-export function bmi(p: Profile): number { // BMI = Body Mass Indicator (IMC en fr)
+export function bmi(p: Profile): number {
   return p.weight / (p.height / 100) ** 2;
 }
 

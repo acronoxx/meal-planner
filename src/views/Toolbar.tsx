@@ -1,6 +1,3 @@
-// Top bar. Left: undo/redo, zoom. Centre: today, month « ‹ week › ».
-// Right: the pop-ups of v5 (Bilan, Objectifs, Historique, Aide), export/import.
-
 import { useRef, useState } from "react";
 import { useStore } from "zustand";
 import { Icon } from "../components/Icon";
@@ -25,7 +22,9 @@ export function Toolbar() {
   const helpOpen = useAppStore((s) => s.ui.visibleTiles.help);
   const historyOpen = useAppStore((s) => s.ui.visibleTiles.history);
   const selectionOpen = useAppStore((s) => s.ui.visibleTiles.selection);
-  const selectionSize = useAppStore((s) => s.selection.ids.length);
+  const selectionSize = useAppStore(
+    (s) => s.selection.ids.filter((id) => s.calendar[id]).length,
+  );
   const canUndo = useStore(
     useAppStore.temporal,
     (s) => s.pastStates.length > 0,

@@ -1,5 +1,3 @@
-// Horizontal bars: value of each nutrient against its target (red when over).
-
 import type { Goals, Nutrients } from "../types";
 import { fmt, MINIMUMS, NUTRIENTS } from "../utils/nutrition";
 
@@ -9,9 +7,14 @@ export function NutrientBars({ total, goals, preview }: Props) {
   return (
     <div className="nbars">
       {NUTRIENTS.map(({ key, label, unit }) => {
-        const goal = goals?.[key] ?? null;
-        const value = preview ? preview[key] : total[key];
-        const ref = goal ?? Math.max(value, 1);
+        const target = goals?.[key];
+        const goal =
+          target != null && Number.isFinite(target) && target >= 0
+            ? target
+            : null;
+        const raw = (preview ?? total)[key];
+        const value = Number.isFinite(raw) ? Math.max(0, raw) : 0;
+        const ref = goal || Math.max(value, 1);
         const over = goal !== null && !MINIMUMS.includes(key) && value > goal;
         const digits = key === "sodium" ? 2 : value < 10 ? 1 : 0;
         return (
@@ -29,7 +32,7 @@ export function NutrientBars({ total, goals, preview }: Props) {
                 <span
                   className="nbar-over"
                   style={{
-                    width: `${Math.min(100, ((value - goal) / goal) * 100)}%`,
+                    width: `${Math.min(100, goal === 0 ? 100 : ((value - goal) / goal) * 100)}%`,
                   }}
                 />
               )}

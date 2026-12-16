@@ -1,6 +1,3 @@
-// Pop-up: details of the selected entries (editable portions), or of the food
-// clicked in the catalog. Opened by a click on a food, a double click on an entry.
-
 import { useMemo } from "react";
 import { FoodIcon } from "../../components/FoodIcon";
 import { Icon } from "../../components/Icon";

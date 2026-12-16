@@ -125,13 +125,12 @@ export const useAppStore = create(
       partialize: domain,
       // Only record a step when the domain data changed (not on ui/selection).
       equality: shallow,
-      limit: 100, // Max undo steps stored
+      limit: 100,
     }),
     {
       name: "meal-planner",
       version: 1,
       partialize: domain,
-      // localStorage can be edited by anyone so we validate before using it.
       merge: (persisted, current) => {
         const saved = parseWorkspace(persisted);
         return saved ? { ...current, ...saved.workspace } : current;
